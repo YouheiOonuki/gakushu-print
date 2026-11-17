@@ -49,7 +49,7 @@
 </head>
 <!-- 英語版（README「ツールを追加するとき」23）。日本語版と同じ calc.js・sheets.js・main.js を使い、文言は text.js の en。
      出す種類はこのページの「種類」のラジオ（なぞり書き・漢字・原稿用紙。漢字は字だけで、読み・意味・筆順は出さない＝D81）、用紙は A4／レター。保存のキーは gakushu-print_en_… -->
-<body class="tool-page">
+<body class="tool-page maker-top">
 
   <header class="app-header">
     <h1>Hiragana &amp; Katakana Practice Sheets <span lang="ja">ひらがな・カタカナ</span></h1>
@@ -77,6 +77,17 @@
         <label class="tile"><input type="radio" name="type" value="kanji" data-k="type"><span class="t-ico" aria-hidden="true" lang="ja">字</span><span class="t-name">Kanji practice</span><span class="t-sub">grades 1–6</span></label>
         <label class="tile"><input type="radio" name="type" value="genko" data-k="type"><span class="t-ico" aria-hidden="true">▦</span><span class="t-name">Genkouyoushi &amp; grids</span><span class="t-sub">blank writing paper</span></label>
       </div>
+    </section>
+
+    <section class="card" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview" class="visually-hidden">Print preview</h2>
+      <div class="btn-row print-row" id="print-row">
+        <button type="button" id="print" class="btn btn-primary">Print / Save as PDF</button>
+        <button type="button" id="reseed" class="btn" hidden>Shuffle again</button>
+      </div>
+      <p class="small" id="pv-info" aria-live="polite"></p>
+      <div id="pv-notes" class="warn-box" role="status" hidden></div>
+      <div id="sheets" class="sheets" aria-label="Pages to print"></div>
     </section>
 
     <section class="card" id="sec-opts" aria-labelledby="h-opts">
@@ -185,17 +196,6 @@
           <select id="genko-pages" data-k="genko.pages" data-t="num" class="pages-select"><option value="1">1 page</option></select>
         </div>
       </div>
-    </section>
-
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">Print preview</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">Print / Save as PDF</button>
-        <button type="button" id="reseed" class="btn" hidden>Shuffle again</button>
-      </div>
-      <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <div id="sheets" class="sheets" aria-label="Pages to print"></div>
     </section>
 
     <details class="card opt" id="sec-common">
