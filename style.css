@@ -275,7 +275,7 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .kanji-pick { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-2); }
 .kanji-pick button { width: var(--tap); height: var(--tap); padding: 0; font-size: var(--fs-l); }
 .kanji-pick button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-/* 画面の骨組み（yorozu-plans の docs/SCREEN.md 1.2）: 最小の設定 → 印刷ボタン → 見本 → くわしい設定（折りたたみ） */
+/* 画面の骨組み（yorozu-plans の docs/SCREEN.md 1.2、並びは QUEUE Q-337）: 種類 → 印刷ボタンと見本 → 内容の設定 → くわしい設定（折りたたみ）。HTML の順のまま見せる（order で入れ替えない） */
 :where(html:not([data-skin="base"])) .more-state, :where(html:not([data-skin="base"])) .opt-state { color: var(--text); font-weight: 400; }
 .print-row { margin: 0 0 var(--sp-2); }
 /* 4 章: ボタンの上下に余白。見出しは視覚的に隠している */
@@ -294,6 +294,18 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .fixbar-type { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fixbar .btn { flex: none; }
 #sec-preview { scroll-margin-top: 56px; }
+/* スマホの 1 画面目に紙を入れる（Q-337。目印: 390×844 で紙の上端 744 px 以下）。トップの index.html だけ（body.maker-top）。字の大きさは変えない */
+@media (max-width: 599px) {
+  .maker-top .app-header { padding-block: var(--sp-2); }
+  .maker-top .app-header h1 { line-height: 1.3; }
+  .maker-top .app-header .subtitle, .maker-top .badge, .maker-top #pv-info { line-height: 1.4; }
+  .maker-top .app-main { padding-top: var(--sp-2); }
+  .maker-top .badge { padding-block: var(--sp-1); margin-bottom: var(--sp-2); }
+  .maker-top #sec-type, .maker-top #sec-preview { padding-block: var(--sp-3); }
+  .maker-top #sec-type h2 { margin-bottom: var(--sp-2); }
+  /* 字の列を 7 字が 1 行に入る幅に（右の余白 12→8・絵との間 8→4）。押す所は 44 px 以上・間 8 px のまま */
+  .maker-top .tile { padding: var(--sp-1) var(--sp-2); column-gap: var(--sp-1); }
+}
 /* ボタン（主は .btn-primary、ほかは .btn。色と線は皮が持つ） */
 :where(html:not([data-skin="base"])) .btn-sm { padding: 0 var(--sp-3); font-size: var(--fs-s); }
 :where(html:not([data-skin="base"])) .btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-2) 0; }

@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./mark.css">
 </head>
-<body class="tool-page">
+<body class="tool-page maker-top">
 
   <header class="app-header">
     <h1>学習プリントメーカー</h1>
@@ -87,7 +87,20 @@
       </div>
     </section>
 
-    <!-- 2. 内容（種類ごと） -->
+    <!-- 2. 印刷ボタンと見本（種類のすぐ下。Q-337） -->
+    <section class="card" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview" class="visually-hidden">印刷の見本</h2>
+      <div class="btn-row print-row" id="print-row">
+        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
+        <button type="button" id="reseed" class="btn">べつの問題にする</button>
+      </div>
+      <p class="small" id="pv-info" aria-live="polite"></p>
+      <div id="pv-notes" class="warn-box" role="status" hidden></div>
+      <div id="sheets" class="sheets" aria-label="印刷されるページ"></div>
+      <p class="small"><a href="../print-help.html">スマホで印刷するには →</a></p>
+    </section>
+
+    <!-- 3. 内容（種類ごと。見本の後ろ） -->
     <section class="card" id="sec-opts" aria-labelledby="h-opts">
       <h2 id="h-opts" class="visually-hidden">内容</h2>
 
@@ -427,20 +440,7 @@
       </div>
     </section>
 
-    <!-- 4. 印刷ボタンと見本（最小の設定の直後） -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷の見本</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="reseed" class="btn">べつの問題にする</button>
-      </div>
-      <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <div id="sheets" class="sheets" aria-label="印刷されるページ"></div>
-      <p class="small"><a href="../print-help.html">スマホで印刷するには →</a></p>
-    </section>
-
-    <!-- 3. 名前・答えのページ・用紙（くわしい設定。見本の後ろ） -->
+    <!-- 4. 名前・答えのページ・用紙（くわしい設定。内容の後ろ） -->
     <details class="card opt" id="sec-common">
       <summary>名前・答えのページ・用紙: <span class="opt-state" id="common-state"></span></summary>
       <div class="field">
