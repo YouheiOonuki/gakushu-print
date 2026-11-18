@@ -466,10 +466,11 @@ output#tap-hint { font-size: var(--fs-m); font-weight: 400; }
 .tr-row + .tr-row { margin-top: -0.3mm; }
 .tc {
   width: var(--cell); height: var(--cell); font-size: calc(var(--cell) * 0.72); line-height: var(--cell);
-  text-align: center; border: 0.3mm solid #666; margin-left: -0.3mm; position: relative;
+  text-align: center; border: 0.3mm solid #666; position: relative;
   /* 十字の点線（SVG。縮小しても線の太さが変わらない） */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100' fill='none' stroke='%23b4b4b4' stroke-width='0.8' stroke-dasharray='3 3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
+.tc + .tc { margin-left: -0.3mm; }   /* 隣の升と線を重ねる（行の .tr-row + .tr-row と同じ形。行頭の升は親の箱からはみ出さない。Q-446） */
 .tc-dark { color: #111; }
 .tc-light { color: #c4c4c4; }
 .tc-gap { background: none; border-color: #bbb; }
