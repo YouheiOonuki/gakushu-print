@@ -130,7 +130,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   margin-bottom: 0.9rem;
 }
 :where(html[data-skin="base"]) .center { text-align: center; }
-:where(html[data-skin="base"]) .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+:where(html[data-skin="base"]) .seg { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 :where(html[data-skin="base"]) .seg label, :where(html[data-skin="base"]) .chips label {
   display: inline-flex; align-items: center; gap: 0.3rem;
   border: 1px solid var(--border); border-radius: 999px; padding: 0.3rem 0.8rem;
@@ -138,7 +138,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 :where(html[data-skin="base"]) .seg label:has(input:checked), :where(html[data-skin="base"]) .chips label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 :where(html[data-skin="base"]) .seg label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
-:where(html[data-skin="base"]) .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
+:where(html[data-skin="base"]) .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
 :where(html[data-skin="base"]) .chips label { padding: 0.25rem 0.65rem; }
 :where(html[data-skin="base"]) .more-state, :where(html[data-skin="base"]) .opt-state { color: var(--text); font-weight: normal; }
 :where(html[data-skin="base"]) details.card.opt { padding: 0 1.2rem; }
@@ -186,7 +186,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   border-top: 1px solid var(--border);
   margin-top: 0.5rem;
 }
-:where(html[data-skin="base"]) .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-bottom: 0.6rem; }
+:where(html[data-skin="base"]) .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-bottom: 0.6rem; }
 :where(html[data-skin="base"]) .footer-nav a { color: var(--muted); text-decoration: none; }
 :where(html[data-skin="base"]) .footer-nav a:hover, :where(html[data-skin="base"]) .footer-nav a[aria-current="page"] { color: var(--accent); }
 @media (max-width: 480px) {
@@ -212,7 +212,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) .app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
 :where(html:not([data-skin="base"])) .app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
 .lang-switch { font-size: var(--fs-s); margin-top: var(--sp-1); }
-.lang-switch a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.lang-switch a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }
 /* レイアウト */
 :where(html:not([data-skin="base"])) .app-main { max-width: 720px; margin: 0 auto; padding: var(--sp-4); }
 :where(html:not([data-skin="base"])) .card { margin-bottom: var(--sp-4); }
@@ -235,7 +235,7 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .inline input { flex: none; }
 .field > label.inline { display: flex; font-weight: 400; }
 /* チェックの行は太字にしない（.field > label より優先） */
-.check-grid { display: grid; gap: var(--sp-1); }
+.check-grid { display: grid; gap: var(--sp-2); }
 .inline-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .inline-row input[type="text"] { flex: 1 1 12rem; }
 /* 選択肢（ラジオ・チェックをチップの見た目に） */
@@ -262,7 +262,7 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .t-name { font-weight: 700; font-size: var(--fs-s); line-height: 1.3; }
 .t-sub { font-size: var(--fs-s); color: var(--muted); line-height: 1.3; }
 /* 補足の説明（WRITING.md の画面の字数に入れないよう、折りたたむ） */
-.hint-more { margin: var(--sp-1) 0; }
+.hint-more { margin: var(--sp-2) 0 var(--sp-1); }
 .hint-more > summary { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 /* 入れたい問題 */
 .custom summary { color: var(--accent); }
@@ -336,8 +336,8 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 :where(html:not([data-skin="base"])) .content h4 { font-size: var(--fs-m); font-weight: 700; margin: var(--sp-3) 0 var(--sp-1); }
 /* フッター */
 :where(html:not([data-skin="base"])) .app-footer { text-align: center; padding: var(--sp-4); font-size: var(--fs-s); color: var(--muted); border-top: 1px solid var(--border); margin-top: var(--sp-2); }
-:where(html:not([data-skin="base"])) .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.1rem; margin-bottom: var(--sp-2); }
-:where(html:not([data-skin="base"])) .footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); text-decoration: none; }
+:where(html:not([data-skin="base"])) .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) 1.1rem; margin-bottom: var(--sp-2); }
+:where(html:not([data-skin="base"])) .footer-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); color: var(--muted); text-decoration: none; }
 :where(html:not([data-skin="base"])) .footer-nav a:hover, :where(html:not([data-skin="base"])) .footer-nav a[aria-current="page"] { color: var(--accent); }
 @media (max-width: 480px) {
   .grid2 { grid-template-columns: 1fr; }
