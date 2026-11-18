@@ -531,12 +531,13 @@ output#tap-hint { font-size: var(--fs-m); font-weight: 400; }
    印刷: プリントだけを原寸で。広告・画面の部品は出さない
    =========================== */
 @page { size: A4 portrait; margin: 0; }
+/* 画面の部品を紙で隠すのは、刷る紙（#sheets .sheet）があるときだけ。無いとき（暗記カードでカードが 0 枚）に全部隠すと白紙 1 枚になる（Q-546） */
 @media print {
   html, body { background: #fff !important; margin: 0; padding: 0; }
-  body.tool-page > :not(main) { display: none !important; }
-  body.tool-page main > :not(#sec-preview) { display: none !important; }
-  #sec-preview > :not(#sheets) { display: none !important; }
-  body.tool-page main, #sec-preview { max-width: none; margin: 0; padding: 0; border: none; background: none; }
+  body.tool-page:has(#sheets .sheet) > :not(main) { display: none !important; }
+  body.tool-page:has(#sheets .sheet) main > :not(#sec-preview) { display: none !important; }
+  body:has(#sheets .sheet) #sec-preview > :not(#sheets) { display: none !important; }
+  body.tool-page:has(#sheets .sheet) main, body:has(#sheets .sheet) #sec-preview { max-width: none; margin: 0; padding: 0; border: none; background: none; }
   #sheets > :not(.sheet) { display: none !important; }
   .sheets { min-height: 0; margin: 0; overflow: visible; }
   .sheets { text-align: left; }
