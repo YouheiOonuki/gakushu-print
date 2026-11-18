@@ -12,9 +12,11 @@
 :where(html[data-skin="base"]) .crumb { font-size: 0.78rem; }
 :where(html[data-skin="base"]) .play-page .app-main { max-width: 560px; padding: 0.8rem 1rem; }
 :where(html[data-skin="base"]) .menu legend { font-weight: 700; color: var(--accent); font-size: 0.95rem; margin-bottom: 0.2rem; }
-:where(html[data-skin="base"]) .opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.45rem 0; }
+:where(html[data-skin="base"]) .opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.5rem 0; }
 :where(html[data-skin="base"]) .opt-label { font-size: 0.85rem; color: var(--muted); min-width: 4.2em; }
-:where(html[data-skin="base"]) .menu .seg label, :where(html[data-skin="base"]) .menu .chips label { min-height: 40px; }
+:where(html[data-skin="base"]) .menu .seg label, :where(html[data-skin="base"]) .menu .chips label { min-height: 44px; }
+:where(html[data-skin="base"]) p.small.center > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+:where(html[data-skin="base"]) p.small.center:has(> a:only-child) { margin-bottom: 0.5rem; }
 :where(html[data-skin="base"]) .dan-chips label { min-width: 44px; justify-content: center; }
 :where(html[data-skin="base"]) .start-row { text-align: center; margin: 0.9rem 0 0.2rem; }
 :where(html[data-skin="base"]) .btn-big { font-size: 1.15rem; padding: 0.7rem 2.2rem; min-height: 52px; border-radius: 10px; }
@@ -71,7 +73,7 @@
 :where(html[data-skin="base"]) .ime-warn { text-align: center; color: var(--warn); font-weight: 700; font-size: 0.9rem; }
 :where(html[data-skin="base"]) .kb-hint { text-align: center; }
 :where(html[data-skin="base"]) .next-key { display: inline-block; min-width: 2.2rem; border: 2px solid var(--accent); border-radius: 6px; padding: 0 0.4rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
-:where(html[data-skin="base"]) .menu select { padding: 0.45rem 0.5rem; font-size: 1rem; font-family: inherit; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); min-height: 40px; max-width: 100%; }
+:where(html[data-skin="base"]) .menu select { padding: 0.45rem 0.5rem; font-size: 1rem; font-family: inherit; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); min-height: 44px; max-width: 100%; }
 :where(html[data-skin="base"]) .card.result h2.result-title { font-size: 2.2rem; border: none; margin-bottom: 0.2rem; padding-bottom: 0; }
 :where(html[data-skin="base"]) .play .question { margin-top: auto; }
 :where(html[data-skin="base"]) .play .fb { margin-bottom: auto; }
