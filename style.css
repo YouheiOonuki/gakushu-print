@@ -262,7 +262,8 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .t-name { font-weight: 700; font-size: var(--fs-s); line-height: 1.3; }
 .t-sub { font-size: var(--fs-s); color: var(--muted); line-height: 1.3; }
 /* 補足の説明（WRITING.md の画面の字数に入れないよう、折りたたむ） */
-.hint-more { margin: var(--sp-2) 0 var(--sp-1); }
+/* 下の欄（漢字の「何番目の字から」の input）との間も 8 px（yorozu-plans QUEUE Q-609） */
+.hint-more { margin: var(--sp-2) 0 var(--sp-2); }
 .hint-more > summary { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 /* 入れたい問題 */
 .custom summary { color: var(--accent); }
