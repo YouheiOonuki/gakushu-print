@@ -283,7 +283,8 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 :where(html:not([data-skin="base"])) details.card.opt > summary { min-height: var(--tap); padding: var(--sp-3) 0; color: var(--accent); }
 :where(html:not([data-skin="base"])) details.card.opt[open] { padding-bottom: var(--sp-4); }
 :where(html:not([data-skin="base"])) details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-4); }
-.panel > details.custom { margin-bottom: var(--sp-1); }
+/* 並ぶ折りたたみの間 8 px（閉じた時の summary どうしの間。yorozu-plans QUEUE Q-589） */
+.panel > details.custom { margin-bottom: var(--sp-2); }
 .custom > summary > .more-state { margin-left: var(--sp-1); }
 /* 固定バー（SCREEN.md 0 章の 3・D59）: 上端に 1 行、高さ 44px＋下の線 1px。下端は AdSense のアンカー広告が使う */
 .fixbar {
