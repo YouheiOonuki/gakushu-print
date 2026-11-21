@@ -7,6 +7,7 @@
   'use strict';
 
   var G = window.RomajiGame, R = window.Romaji, C = window.Calc;
+  var esc = C.esc;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gakushu-print_romaji';
   var HINT_AFTER = 2;     // お手本を出さないとき、同じところで 2 回まちがえたら残りを見せる
@@ -27,7 +28,6 @@
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function show(id) {
     ['scr-menu', 'scr-play', 'scr-result'].forEach(function (s) { $(s).hidden = s !== id; });
     document.body.classList.toggle('playing', id === 'scr-play');

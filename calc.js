@@ -17,6 +17,11 @@
   function romajiLib() { return root.Romaji || (typeof require !== 'undefined' ? require('./romaji.js') : null); }
   function romajiWords() { return root.RomajiWords || (typeof require !== 'undefined' ? require('./romaji-words.js') : null); }
 
+  /** HTML に入れる字を逃がす（& < > " '）。紙と画面の組み立てはどれもこれを使う */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+
   // ---------------------------------------------------------------
   // 乱数（seed つき）
   // ---------------------------------------------------------------
@@ -959,7 +964,7 @@
   var CREDIT = TX.sheet.ja.credit;
 
   var api = {
-    TOOL: TOOL, CREDIT: CREDIT, TYPES: TYPES, MAX_PAGES: MAX_PAGES, SHARE_MAX: SHARE_MAX, MAX_PRESETS: MAX_PRESETS,
+    TOOL: TOOL, CREDIT: CREDIT, esc: esc, TYPES: TYPES, MAX_PAGES: MAX_PAGES, SHARE_MAX: SHARE_MAX, MAX_PRESETS: MAX_PRESETS,
     ARITH_LEVELS: ARITH_LEVELS, CLOCK_LEVELS: CLOCK_LEVELS, MAZE_LEVELS: MAZE_LEVELS, KANA_ROWS: KANA_ROWS, TRACE_SIZES: TRACE_SIZES, PAPERS: PAPERS, GENKO_SIZES: GENKO_SIZES, ROMAJI: ROMAJI, COUNTS: COUNTS, DIRS: DIRS,
     mulberry32: mulberry32, makeRng: makeRng, seedLabel: seedLabel, toHalf: toHalf,
     hasCarry: hasCarry, hasBorrow: hasBorrow, answerOf: answerOf, arithPossible: arithPossible, genArith: genArith, genKuku: genKuku,

@@ -6,6 +6,7 @@
   'use strict';
 
   var G = window.KukuGame, C = window.Calc;
+  var esc = C.esc;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gakushu-print_kuku';
   var FEEDBACK_MS = 1100;      // まちがえたとき、答えを見せる時間
@@ -31,7 +32,6 @@
     document.body.classList.toggle('playing', id === 'scr-play');
     window.scrollTo(0, 0);
   }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function keyLabel(k) { return k[0] === '=' ? '□×□＝' + k.slice(1) : k.replace('×', '×'); }
   function settingsLabel(s) {
     return (s.dir === 'rev' ? '逆・' : '') + (s.dans.length === 9 ? 'ぜんぶの段' : s.dans.join('・') + 'の段') + '・' +

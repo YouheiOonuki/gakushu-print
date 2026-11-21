@@ -14,9 +14,7 @@
   // 紙に入る文言。render の lang で選ぶ（省くと日本語。日本語ページの出力は前と同じ）
   var L = TX.sheet.ja, LANG = 'ja';
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
-  }
+  var esc = Calc.esc;
 
   var OP_SIGN = { '+': '＋', '-': '−', '×': '×' };
   var LEVEL_KIDS = {
