@@ -1,0 +1,37 @@
+{
+  "src": "reset-storage.js",
+  "prefixes": [
+    "gakushu-print_"
+  ],
+  "legacy": [],
+  "pagePrefixes": {
+    "index.html": [
+      "gakushu-print_settings",
+      "gakushu-print_presets"
+    ],
+    "en/index.html": [
+      "gakushu-print_en_"
+    ],
+    "angou/index.html": [
+      "gakushu-print_angou"
+    ],
+    "booklet/index.html": [
+      "gakushu-print_booklet"
+    ],
+    "kuku/index.html": [
+      "gakushu-print_kuku"
+    ],
+    "romaji/index.html": [
+      "gakushu-print_romaji"
+    ],
+    "anki/index.html": [
+      "gakushu-print_anki"
+    ],
+    "tokei/index.html": [
+      "gakushu-print_tokei"
+    ]
+  },
+  "pageLegacy": {},
+  "inline": [],
+  "skipDirs": []
+}
