@@ -7,6 +7,8 @@
   'use strict';
 
   var K = root.Constants || (typeof require !== 'undefined' ? require('../constants.js') : null);
+  var Calc = root.Calc || (typeof require !== 'undefined' ? require('../calc.js') : null);
+  var esc = Calc.esc;
   var CARD = K.ankiCard.value;   // 名刺サイズ（constants.js。出典と確認日もそこ）
 
   var MAX_CARDS = 500;        // 1 組のカードの上限（A4 2 面で 250 枚＝500 ページ。それより多い組は分けてもらう）
@@ -221,9 +223,6 @@
   // ---------------------------------------------------------------
   // 紙の HTML（画面の見本と印刷は同じもの）
   // ---------------------------------------------------------------
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
-  }
   function textHtml(s) { return esc(s).replace(/\n/g, '<br>'); }
   function mm(v) { return (Math.round(v * 100) / 100) + 'mm'; }
 

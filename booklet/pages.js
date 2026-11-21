@@ -13,9 +13,7 @@
   var CREDIT = 'yorozu-craft.com/gakushu-print/print/ で作成';
   var INK = '#222', SOFT = '#999', ANS = '#d0342c';
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
-  }
+  var esc = C.esc;
   function f(n) { return Math.round(n * 100) / 100; }
   function text(x, y, s, size, opt) {
     opt = opt || {};

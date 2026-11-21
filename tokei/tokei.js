@@ -8,6 +8,7 @@
 
   var Calc = root.Calc || (typeof require !== 'undefined' ? require('../calc.js') : null);
   var Sheets = root.Sheets || (typeof require !== 'undefined' ? require('../sheets.js') : null);
+  var esc = Calc.esc;
 
   var LEVELS = Calc.CLOCK_LEVELS;          // hour（なんじ）・half（なんじはん）・five（5 ふん）・min（1 ぷん）
   var LEVEL_NAMES = { hour: 'なんじ', half: 'なんじはん', five: '5ふん きざみ', min: '1ぷん きざみ' };
@@ -143,7 +144,6 @@
   // ---------------------------------------------------------------
   // 印刷（A4 1 枚に文字盤 12 こ。下に きりとる こたえ）
   // ---------------------------------------------------------------
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var PRINT_COUNT = 12;
   /**
    * @param {object} o { level, mode: read|draw, guide, answers, credit, seed }
