@@ -96,7 +96,6 @@
    共通の皮のページ（暗記カード・丸つけカメラ・時計の読み方）
    =========================== */
 :where(html:not([data-skin="base"])) .play-page .app-header { padding: var(--sp-2) var(--sp-4); }
-:where(html:not([data-skin="base"])) .play-page .app-header h1 { font-size: var(--fs-l); }
 :where(html:not([data-skin="base"])) .play-page .app-header .subtitle { margin-top: 0; }
 :where(html:not([data-skin="base"])) .crumb { font-size: var(--fs-s); }
 :where(html:not([data-skin="base"])) .crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
