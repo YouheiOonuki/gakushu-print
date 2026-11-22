@@ -200,3 +200,17 @@ test('紙: 200 字でも ます目が A4 に入る。円盤は 46 字・26 字',
   assert.equal((wheels[1].match(/class="wt[ "]/g) || []).length, 26 * 2);
   assert.ok(wheels[0].includes('うちがわの「か」を、そとがわの「あ」に あわせる'));   // ずらし 5: あ→か
 });
+
+// 型 A（yorozu-plans D912・Q-1148。形は Q-1142）: <main> の最初の段落は答えの文、「▶ …」のリンクの段落はその次
+function firstTwo(html) {
+  const main = html.slice(html.indexOf('<main'));
+  return [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].slice(0, 2).map((m) => m[1]);
+}
+
+test('暗号の使い方の最初の段落は答えの文、リンクはその次。6 つのしかたは方式の表と同じ（Q-1148、D912）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../angou/guide.html'), 'utf8');
+  assert.deepEqual(firstTwo(html), [
+    'ひらがな・カタカナ・英字の文を、ずらし（シーザー暗号）・いれかえ表・え・きごう・ばんごう・たぬき・さかさの 6 つのしかたで暗号にして、暗号文と解読シートを A4 たてで印刷できます。「ずらし」の解読シートは、切って重ねる円盤です。',
+    '<a href="./">▶ 暗号を作る</a>']);
+  assert.deepEqual(Object.values(A.METHODS).map((m) => m.label), ['ずらし', 'いれかえ表', 'え・きごう', 'ばんごう', 'たぬき', 'さかさ']);
+});
