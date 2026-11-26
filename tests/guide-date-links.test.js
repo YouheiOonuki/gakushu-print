@@ -1,3 +1,4 @@
+// 名前を guide-date.test.js から変えた（2026-11-27）: 共通の本体（root の tools/common/guide-date.test.js）は「ページ → 値 1 つ」で比べるが、gakushu-print は「guide に並ぶ外のリンクを url・urls に持つ値の checked の古いほう」で比べるので、repo だけの型として残す。
 // guide の「最終確認日」が、そのページが挙げる出どころの constants.js の checked と同じか（Q-257、yorozu-plans の QUEUE 2026-11-16 朝。otasuke の tests/guide-date.test.js と同じ型）。
 // constants.js は値ごとに checked を持つので、比べる相手はファイル全体の最古ではなく、guide に並ぶ外の出どころ（yorozu-craft.com 以外のリンク）を url・urls に持つ値の checked の古いほう。
 // guide.html は静的な HTML なので日付は guide に持ったまま。ずれたらここで落とす。
