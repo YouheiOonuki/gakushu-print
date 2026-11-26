@@ -1,0 +1,27 @@
+{
+  "module": "calc.js",
+  "tool": "gakushu-print",
+  "data": {
+    "settings": {
+      "type": "kana",
+      "seed": 5,
+      "kana": {
+        "source": "words",
+        "words": "はなこ"
+      }
+    },
+    "presets": [
+      {
+        "id": "p1",
+        "name": "はなこ",
+        "state": {
+          "type": "kanji"
+        }
+      }
+    ]
+  },
+  "required": [
+    "settings",
+    "presets"
+  ]
+}
