@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(process.env.LOCALAPPDATA || '', 'yorozu-design', 'pw', 'node_modules', 'x.js')))('playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(os.homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const C = require(path.join(ROOT, 'calc.js'));

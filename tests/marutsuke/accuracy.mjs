@@ -10,13 +10,14 @@
 // 出力: 条件ごとの 紙の検出率・○/レ の一致率・読んだ数の一致率・字の一致率・「？」の割合
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(process.env.LOCALAPPDATA || '', 'yorozu-design', 'pw', 'node_modules', 'x.js')))('playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(os.homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const C = require(path.join(ROOT, 'calc.js'));
 const M = require(path.join(ROOT, 'mark.js'));
