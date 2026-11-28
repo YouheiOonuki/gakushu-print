@@ -1,6 +1,6 @@
 // 丸つけカメラの正答率を測る（企画書 71・K86）。node --test では走らない（Chromium が要る・数分かかる）
 //
-//   NODE_PATH=$(npm root -g) node tests/marutsuke/accuracy.mjs [--sheets 4] [--out <写真を残すフォルダ>]
+//   node tests/marutsuke/accuracy.mjs [--sheets 4] [--out <写真を残すフォルダ>]
 //
 // 1. 学習プリントメーカー（index.html）で「丸つけカメラ用の印」を入れたプリントを開き、紙 1 枚を画像にする
 // 2. synth.html で、答えのますに手書きの数字を書きこむ（MNIST のテスト用の字＝学習に使っていない 2,000 字、
@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(process.env.LOCALAPPDATA || '', 'yorozu-design', 'pw', 'node_modules', 'x.js')))('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const C = require(path.join(ROOT, 'calc.js'));
 const M = require(path.join(ROOT, 'mark.js'));

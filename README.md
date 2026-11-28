@@ -93,7 +93,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - **数字**（`marutsuke/digits.js` と `digits-model.json` 約 23KB、最初の 1 枚のときに読む）: 畳み込み 3 層＋全結合（約 1.7 万の重み、int8）。`tools/marutsuke/train_digits.py` で MNIST の学習用 60,000 字から作った（回転・斜め・太さ・ぼかし・濃さをランダムに変えて学習）。MNIST のテスト用 10,000 字で 99.25%（int8 にした重み）。**`digits-model.json` は MNIST（Yann LeCun・Corinna Cortes、CC BY-SA 3.0）から作ったので、このファイルだけ CC BY-SA 3.0**
 - **判定**: 書いたますの数字をつなげて答えと比べる。空欄はまちがい。間にあいたますがある・自信（softmax）が 0.7 未満の字がある問題は「？」。結果の一覧の ○／レ を押すと入れかえられ、点数も変わる
 - **問題の作り方を変えるとき**: 印刷ずみの紙を後から読むため、`calc.js` の `genArith`・`genKuku`・`buildWorkbook` の並びを変えたら `mark.js` の `VERSION` を上げ、古い版の作り方も残す（`tests/marutsuke.test.js` の「問題の作り方が変わっていない」が止める）
-- **正答率の測り方**: `NODE_PATH=$(npm root -g) node tests/marutsuke/accuracy.mjs --sheets 8`（印つきの紙を Chromium で画像にし、`tests/marutsuke/synth.html` で MNIST のテスト用の字〈`tests/marutsuke/mnist-t10k-8000-9999.bin.gz`、学習に使っていない 2,000 字。CC BY-SA 3.0〉と Klee One の字を書きこみ、回転・逆さ・横・ゆがみ・ぼかし・影・遠い・全部 をかけた JPEG を「写真を えらぶ」に入れる）。画面の確かめは `tests/marutsuke/e2e.mjs`（カメラを拒否しても写真で動く・偽のカメラから撮る・印のない写真を断る・○／レ の直し・390px・ダークモード・外向きの要求なし・印つきの紙の印刷）。どちらも Chromium が要るので CI（`node --test`）では走らない
+- **正答率の測り方**（Playwright は repo に入れない（NODE_PATH が在ればそこから、無ければ %LOCALAPPDATA%\yorozu-design\pw\node_modules から読む。yorozu-plans D958））: `node tests/marutsuke/accuracy.mjs --sheets 8`（印つきの紙を Chromium で画像にし、`tests/marutsuke/synth.html` で MNIST のテスト用の字〈`tests/marutsuke/mnist-t10k-8000-9999.bin.gz`、学習に使っていない 2,000 字。CC BY-SA 3.0〉と Klee One の字を書きこみ、回転・逆さ・横・ゆがみ・ぼかし・影・遠い・全部 をかけた JPEG を「写真を えらぶ」に入れる）。画面の確かめは `tests/marutsuke/e2e.mjs`（カメラを拒否しても写真で動く・偽のカメラから撮る・印のない写真を断る・○／レ の直し・390px・ダークモード・外向きの要求なし・印つきの紙の印刷）。どちらも Chromium が要るので CI（`node --test`）では走らない
 
 ## 問題の作り方（仕様）
 
