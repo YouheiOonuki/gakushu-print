@@ -1,6 +1,6 @@
 // 丸つけカメラの画面の確かめ（企画書 71・K86）。Chromium が要るので node --test では走らない
 //
-//   NODE_PATH=$(npm root -g) node tests/marutsuke/e2e.mjs [--shots <スクショのフォルダ>]
+//   node tests/marutsuke/e2e.mjs [--shots <スクショのフォルダ>]
 //
 // 写真は accuracy.mjs（--sheets 1）で作ったものを使う。確かめること:
 //  - カメラを拒否されても「写真を えらぶ」で丸つけできる／カメラの映像（偽のカメラ）から撮っても動く
@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(os.homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const C = require(path.join(ROOT, 'calc.js'));
