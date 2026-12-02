@@ -1,0 +1,8 @@
+{
+  "files": [
+    "style.css",
+    "play.css"
+  ],
+  "alsoH1": [],
+  "before": "play.css で、共通の皮の .play-page の h1 を --fs-l（20px）にしていた（tokei/）"
+}
