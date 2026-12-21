@@ -187,3 +187,21 @@ test('例: 本人のカードがあれば出ない。既定の設定にも入ら
   assert.equal(A.viewCards('表,裏').example, false);
   assert.equal(A.normalize(null).text, '');
 });
+
+// めくる画面は AdSense は meta だけ（script なし）、外部リンクなし（REVIEW C7 R7）
+const fs = require('node:fs');
+const path = require('node:path');
+const { ankiCard } = require('../constants.js');
+test('anki/index.html: 広告の script なし・外部リンクなし', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'anki', 'index.html'), 'utf8');
+  assert.ok(html.includes('<meta name="google-adsense-account"'));
+  assert.ok(!/adsbygoogle\.js/.test(html));
+  const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs.filter((h) => /^(https?:)?\/\//.test(h) && !h.startsWith('https://yorozu-craft.com/')), []);
+});
+test('使い方ページの最終確認日が constants.js の checked と同じ', () => {
+  const a = fs.readFileSync(path.join(__dirname, '..', 'anki', 'guide.html'), 'utf8');
+  assert.ok(a.includes('最終確認日 ' + ankiCard.checked));
+  assert.ok(a.includes(ankiCard.url));
+  assert.ok(a.includes(ankiCard.value.h + '×' + ankiCard.value.w + 'mm'));
+});

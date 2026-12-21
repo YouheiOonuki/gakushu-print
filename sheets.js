@@ -384,7 +384,7 @@
     return { html: out.join(''), questions: q, answers: a, total: q + a, marked: marked };
   }
 
-  var api = { render: render, clockSvg: clockSvg, esc: esc };
+  var api = { render: render, esc: esc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Sheets = api;
 })(this);
