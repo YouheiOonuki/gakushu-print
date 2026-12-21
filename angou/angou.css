@@ -19,6 +19,10 @@
 .sheet.angou .plain { font-size: 16pt; font-weight: 700; color: #c0392b; margin: 1mm 0 2mm; overflow-wrap: anywhere; }
 .sheet.angou .empty { color: #888; font-size: 14pt; text-align: center; margin-top: 30mm; }
 
+/* 例の見本の印（紙の上の余白。見本にも印刷にも出る） */
+.is-example .sheet::before { content: '例'; position: absolute; right: 6mm; top: 2mm; border: 0.4mm solid #c0392b; border-radius: 1mm; padding: 0.3mm 2mm; font-size: 12pt; font-weight: 700; line-height: 1.2; color: #c0392b; background: #fff; }
+.is-example .sheet { position: relative; }
+
 /* 暗号文のます目: 上 = 暗号、下 = 答えを書く ます */
 .cgrid { display: flex; flex-wrap: wrap; gap: 3.2mm 1.2mm; align-content: flex-start; }
 .cc { width: var(--w); display: flex; flex-direction: column; }

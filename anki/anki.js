@@ -115,6 +115,14 @@
     return q(f) + (delim === '\t' ? '\t' : ',') + q(b);
   }
 
+  /** 入力欄が空のとき、見本に出す例。画面だけで使い、設定（保存・書き出し）には入れない */
+  var EXAMPLE = 'because,なぜなら\nborrow,借りる\ndecide,決める\nenough,十分な\nremember,覚えている\nusually,ふだんは';
+  /** 見本に出すカード。入力欄が空なら例を読む */
+  function viewCards(text) {
+    var example = String(text || '').trim() === '';
+    return Object.assign(parseCards(example ? EXAMPLE : text), { example: example });
+  }
+
   // ---------------------------------------------------------------
   // 設定
   // ---------------------------------------------------------------
@@ -283,7 +291,7 @@
 
   var api = {
     LAYOUTS: LAYOUTS, PAPER: PAPER, RED: RED, MAX_CARDS: MAX_CARDS, MAX_SIDE: MAX_SIDE, MAX_TEXT: MAX_TEXT,
-    splitRows: splitRows, detectDelim: detectDelim, parseCards: parseCards, toCsv: toCsv, lineOf: lineOf,
+    splitRows: splitRows, detectDelim: detectDelim, parseCards: parseCards, toCsv: toCsv, lineOf: lineOf, EXAMPLE: EXAMPLE, viewCards: viewCards,
     defaults: defaults, normalize: normalize,
     layoutPages: layoutPages, backSlot: backSlot, flipPoint: flipPoint, fitSize: fitSize, units: units,
     render: render, playOrder: playOrder, esc: esc,

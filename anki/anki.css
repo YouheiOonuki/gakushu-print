@@ -29,6 +29,9 @@
 .ak-title { position: absolute; left: 14mm; right: 14mm; top: 3.5mm; font-size: 8pt; color: #555; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ak-a4half .ak-title { left: 16mm; }
 
+/* 例の見本の印（紙の上の余白。見本にも印刷にも出る） */
+.is-example .sheet::before { content: '例'; position: absolute; right: 16mm; top: 2mm; border: 0.4mm solid #c0392b; border-radius: 1mm; padding: 0.3mm 2mm; font-size: 12pt; font-weight: 700; line-height: 1.2; color: #c0392b; background: #fff; }
+
 /* ---------- 画面でめくる ---------- */
 body.ak-playing main > :not(.screen), body.ak-playing .app-footer { display: none !important; }
 body.ak-playing .app-main { max-width: 560px; }

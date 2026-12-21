@@ -164,3 +164,26 @@ test('めくる順: 入れた順・ばらばら（全部が 1 回ずつ）', () 
   assert.deepEqual([...o].sort((a, b) => a - b), Array.from({ length: 30 }, (_, i) => i));
   assert.notDeepEqual(o, Array.from({ length: 30 }, (_, i) => i));
 });
+
+test('例: 入力欄が空なら見本に例が出て、同じカードを手で入れた時と同じ紙になる（Q-2233）', () => {
+  for (const text of ['', ' \n']) {
+    const v = A.viewCards(text), typed = A.viewCards(A.EXAMPLE);
+    assert.equal(v.example, true);
+    assert.equal(typed.example, false);
+    assert.deepEqual(v.cards, typed.cards);
+    assert.deepEqual(v.notes, []);
+    assert.ok(v.cards.every((c) => c.f && c.b));
+    for (const o of [{}, { layout: 'a4half' }, { red: true }, { binding: 'short' }]) {
+      assert.deepEqual(A.render(v.cards, A.normalize(o), 'c'), A.render(typed.cards, A.normalize(o), 'c'));
+    }
+    assert.equal(A.render(v.cards, A.normalize({}), 'c').pages, 2);
+  }
+});
+
+test('例: 本人のカードがあれば出ない。既定の設定にも入らない（Q-2233）', () => {
+  const v = A.viewCards('dog,犬');
+  assert.equal(v.example, false);
+  assert.deepEqual(v.cards.map((c) => [c.f, c.b]), [['dog', '犬']]);
+  assert.equal(A.viewCards('表,裏').example, false);
+  assert.equal(A.normalize(null).text, '');
+});
