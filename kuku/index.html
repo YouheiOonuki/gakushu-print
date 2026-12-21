@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>九九ゲーム（タイムアタック）段ごと・ばらばら・逆から｜無料・登録なし｜学習プリントメーカー</title>
-  <meta name="description" content="九九のタイムアタックゲーム。段ごと・ばらばら・答えから式を当てる「逆」の 3 通り。スマホの縦画面で大きなテンキー、記録はこの端末にだけ保存。まちがえた九九はそのままプリントにできます。">
+  <title>にがてな九九だけのプリントが出来る九九ゲーム｜学習プリントメーカー</title>
+  <meta name="description" content="段は言えるのに、ばらばらだと止まる九九が分かります。20 問答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/gakushu-print/kuku/">
 
-  <meta property="og:title" content="九九ゲーム（タイムアタック）｜学習プリントメーカー">
-  <meta property="og:description" content="段ごと・ばらばら・逆から。大きなテンキーで九九のタイムアタック。まちがえた九九はプリントに。">
+  <meta property="og:title" content="にがてな九九だけのプリントが出来る九九ゲーム｜学習プリントメーカー">
+  <meta property="og:description" content="九九を 20 問答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/gakushu-print/kuku/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -25,8 +25,8 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "九九ゲーム（タイムアタック）",
-    "description": "九九のタイムアタックゲーム。段ごと・ばらばら・答えから式を当てる逆の 3 通り。大きなテンキー、記録はこの端末にだけ保存。",
+    "name": "にがてな九九プリント・九九ゲーム",
+    "description": "段は言えるのに、ばらばらだと止まる九九が分かります。20 問答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。",
     "url": "https://yorozu-craft.com/gakushu-print/kuku/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "All",
@@ -45,21 +45,21 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../play.css">
 </head>
-<body class="play-page timeattack">
+<body class="tool-page play-page timeattack">
 
   <header class="app-header">
     <p class="crumb"><a href="../">学習プリントメーカー</a></p>
-    <h1>九九ゲーム（タイムアタック）</h1>
+    <h1>にがてな九九プリント・<wbr>九九ゲーム</h1>
   </header>
 
   <main class="app-main" id="app">
 
-    <!-- メニュー: 1 画面目は最初の問題とスタート。出し方は下の折りたたみ（SCREEN 1.4 の 1・2） -->
+    <!-- メニュー: 1 画面目は最初の問題とスタートと、出来上がるプリント（企画書 33 の 11.2）。出し方は折りたたみ -->
     <section id="scr-menu" class="screen" aria-labelledby="h-menu">
       <h2 id="h-menu" class="visually-hidden">九九のタイムアタック</h2>
       <!-- 飾り: スタートで最初に出る問題（読み上げない） -->
       <div class="ready" aria-hidden="true">
-        <span class="ready-bar"><span id="ready-count">1 / 10</span><span class="timer">0.0</span></span>
+        <span class="ready-bar"><span id="ready-count">1 / 20</span><span class="timer">0.0</span></span>
         <p class="question" id="preview"></p>
       </div>
       <p class="start-row"><button type="button" class="btn btn-big" id="start">スタート</button></p>
@@ -77,15 +77,15 @@
         </div>
         <div class="opt-row"><span class="opt-label">段</span>
           <div class="chips dan-chips" id="dans">
-            <label><input type="checkbox" name="dan" value="1"> 1</label>
+            <label><input type="checkbox" name="dan" value="1" checked> 1</label>
             <label><input type="checkbox" name="dan" value="2" checked> 2</label>
-            <label><input type="checkbox" name="dan" value="3"> 3</label>
-            <label><input type="checkbox" name="dan" value="4"> 4</label>
-            <label><input type="checkbox" name="dan" value="5"> 5</label>
-            <label><input type="checkbox" name="dan" value="6"> 6</label>
-            <label><input type="checkbox" name="dan" value="7"> 7</label>
-            <label><input type="checkbox" name="dan" value="8"> 8</label>
-            <label><input type="checkbox" name="dan" value="9"> 9</label>
+            <label><input type="checkbox" name="dan" value="3" checked> 3</label>
+            <label><input type="checkbox" name="dan" value="4" checked> 4</label>
+            <label><input type="checkbox" name="dan" value="5" checked> 5</label>
+            <label><input type="checkbox" name="dan" value="6" checked> 6</label>
+            <label><input type="checkbox" name="dan" value="7" checked> 7</label>
+            <label><input type="checkbox" name="dan" value="8" checked> 8</label>
+            <label><input type="checkbox" name="dan" value="9" checked> 9</label>
             <button type="button" class="btn btn-sub btn-sm" id="dan-all">ぜんぶ</button>
           </div>
         </div>
@@ -97,33 +97,13 @@
         </div>
         <div class="opt-row" id="count-row"><span class="opt-label">問題数</span>
           <div class="seg">
-            <label><input type="radio" name="count" value="10" checked> 10</label>
-            <label><input type="radio" name="count" value="20"> 20</label>
+            <label><input type="radio" name="count" value="10"> 10</label>
+            <label><input type="radio" name="count" value="20" checked> 20</label>
             <label><input type="radio" name="count" value="0"> <span id="count-all">ぜんぶ</span></label>
           </div>
         </div>
       </fieldset>
       </details>
-
-      <details class="card opt" id="rec-box">
-        <summary>記録: <span class="opt-state" id="rec-state"></span></summary>
-        <table class="rec-table" id="rec-table"></table>
-        <p class="small">にがて（まちがえた数の多い順）</p>
-        <ul class="miss-list" id="weak-list"></ul>
-        <div class="btn-row">
-          <a class="btn btn-sub" id="weak-print" href="../" hidden>にがてをプリントにする</a>
-        </div>
-        <p class="small">記録はこの端末のブラウザ（localStorage、キー <code>gakushu-print_kuku</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はここのボタンから。</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-sub btn-sm" id="rec-export">ファイルに書き出す</button>
-          <button type="button" class="btn btn-sub btn-sm" id="rec-import">ファイルから読み込む</button>
-          <button type="button" class="btn btn-sub btn-sm" data-reset-storage="gakushu-print_kuku">保存した内容をすべて消す（初期状態に戻す）</button>
-        </div>
-        <input type="file" id="rec-file" accept=".json,application/json" hidden>
-        <p id="rec-msg" class="small" aria-live="polite"></p>
-      </details>
-
-      <p class="small center"><a href="./guide.html">遊び方・九九をおぼえるコツ・よくある質問</a></p>
     </section>
 
     <!-- 出題 -->
@@ -143,20 +123,79 @@
       </div>
     </section>
 
+    <!-- プリント（main の直下に置く。印刷の規則が #sec-preview の #sheets だけを紙に出す）。メニューではスタートの下、結果での場所は main.js の finish -->
+    <section id="sec-preview" class="card" aria-labelledby="pv-title">
+      <h2 id="pv-title"></h2>
+      <div class="seg" id="kinds" role="group" aria-label="プリントの種類">
+        <label id="kind-weak"><input type="radio" name="kind" value="weak" checked> にがてだけ</label>
+        <label><input type="radio" name="kind" value="dan"> 段をえらぶ</label>
+        <label><input type="radio" name="kind" value="all"> ぜんぶ</label>
+      </div>
+      <fieldset class="menu" id="pdan-box" hidden>
+        <legend class="visually-hidden">プリントの段と順番</legend>
+        <div class="opt-row"><span class="opt-label">段</span>
+          <div class="chips dan-chips" id="pdans">
+            <label><input type="checkbox" name="pdan" value="1"> 1</label>
+            <label><input type="checkbox" name="pdan" value="2" checked> 2</label>
+            <label><input type="checkbox" name="pdan" value="3"> 3</label>
+            <label><input type="checkbox" name="pdan" value="4"> 4</label>
+            <label><input type="checkbox" name="pdan" value="5"> 5</label>
+            <label><input type="checkbox" name="pdan" value="6"> 6</label>
+            <label><input type="checkbox" name="pdan" value="7"> 7</label>
+            <label><input type="checkbox" name="pdan" value="8"> 8</label>
+            <label><input type="checkbox" name="pdan" value="9"> 9</label>
+          </div>
+        </div>
+        <div class="opt-row"><span class="opt-label">順番</span>
+          <div class="seg">
+            <label><input type="radio" name="porder" value="seq"> 1 から順</label>
+            <label><input type="radio" name="porder" value="random" checked> ばらばら</label>
+          </div>
+        </div>
+      </fieldset>
+      <p class="print-row" id="print-row"><button type="button" class="btn btn-big" id="print">印刷する</button> <span class="small" id="pv-info"></span></p>
+      <div id="sheets" class="sheets"></div>
+    </section>
+
     <!-- 結果 -->
-    <section id="scr-result" class="screen" hidden aria-labelledby="r-time">
+    <section id="scr-result" class="screen" hidden aria-labelledby="r-title">
       <div class="card result">
-        <h2 id="r-time" class="result-title"></h2>
+        <h2 id="r-title" class="result-title"></h2>
+        <p id="r-time" class="result-time" hidden></p>
         <p id="r-new" class="new" hidden>新記録！</p>
         <p id="r-sub" class="small"></p>
-        <ul class="miss-list" id="r-miss"></ul>
+        <div id="r-miss-box" hidden><h3>まちがえた</h3><ul class="miss-list" id="r-miss"></ul></div>
+        <div id="r-slow-box" hidden><h3>おそかった</h3><ul class="miss-list" id="r-slow"></ul></div>
       </div>
-      <div class="btn-col">
-        <button type="button" class="btn btn-big" id="again">もう一度</button>
-        <button type="button" class="btn btn-big btn-sub" id="r-weak" hidden>まちがえた問題だけ</button>
-        <a class="btn btn-big btn-sub" id="r-print" href="../" hidden>まちがえた九九をプリントにする</a>
-        <button type="button" class="btn btn-big btn-sub" id="to-menu">メニューへ</button>
-      </div>
+    </section>
+    <div class="btn-col" id="r-btns" hidden>
+      <button type="button" class="btn btn-big" id="again">もう一度</button>
+      <button type="button" class="btn btn-big btn-sub" id="r-weak" hidden>まちがえた問題だけ</button>
+      <button type="button" class="btn btn-big btn-sub" id="to-menu">メニューへ</button>
+    </div>
+
+    <!-- 九九ごとの今の状態（企画書 33 の 11.6） -->
+    <section id="sec-map" class="card" hidden aria-labelledby="map-title">
+      <h2 id="map-title">九九の表</h2>
+      <table class="kuku-map" id="kuku-map"></table>
+      <ul class="map-key" id="map-key"></ul>
+    </section>
+
+    <section id="scr-rest" class="screen" aria-label="記録と使い方">
+      <details class="card opt" id="rec-box">
+        <summary>記録: <span class="opt-state" id="rec-state"></span></summary>
+        <table class="rec-table" id="rec-table"></table>
+        <p class="small">記録はこの端末に保存されます。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sub btn-sm" id="rec-export">ファイルに書き出す</button>
+          <button type="button" class="btn btn-sub btn-sm" id="rec-import">ファイルから読み込む</button>
+          <button type="button" class="btn btn-sub btn-sm" data-reset-storage="gakushu-print_kuku">保存した内容をすべて消す（初期状態に戻す）</button>
+        </div>
+        <input type="file" id="rec-file" accept=".json,application/json" hidden>
+        <p id="rec-msg" class="small" aria-live="polite"></p>
+      </details>
+
+      <p class="small center"><a href="./guide.html">遊び方・九九をおぼえるコツ・よくある質問</a></p>
     </section>
 
   </main>
@@ -177,6 +216,7 @@
 
   <script src="../text.js"></script>
   <script src="../calc.js"></script>
+  <script src="../sheets.js"></script>
   <script src="./game.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./main.js"></script>
