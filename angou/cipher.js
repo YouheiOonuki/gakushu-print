@@ -353,6 +353,19 @@
     return { state: s, withMsg: withMsg };
   }
 
+  /**
+   * 文が空のとき、見本に出す例。た・だ を使わない（たぬき の まぜる字と「暗号を とく」のかぎが、文が空のときと同じになる）
+   */
+  var EXAMPLE = 'プレゼントは つくえの うえに あるよ';
+  /**
+   * 見本に出す設定。文が空なら例の文を入れた写しを返し、もとの state は変えない（保存・共有・バックアップは state のほうを使う）。
+   * 例を出さないとき: 共有リンクで開いた（かぎだけのリンク）、文を使う紙（暗号文・答え）を選んでいない
+   */
+  function viewOf(state, shared) {
+    var example = !shared && state.msg.trim() === '' && (state.pages.cipher || state.pages.answer);
+    return { example: example, state: example ? Object.assign({}, state, { msg: EXAMPLE }) : state };
+  }
+
   /** 画面と紙に使う一式 */
   function build(state) {
     var s = normalize(state);
@@ -369,7 +382,7 @@
     tokenize: tokenize, detokenize: detokenize, charOf: charOf, smallByStyle: smallByStyle, toKata: toKata,
     makeKey: makeKey, encode: encode, decode: decode, plainOf: plainOf, decodeText: decodeText, cipherText: cipherText, numOf: numOf, shiftAlpha: shiftAlpha,
     reverseLines: reverseLines, derange: derange, checkMessage: checkMessage,
-    normalize: normalize, encodeShare: encodeShare, decodeShare: decodeShare, build: build,
+    normalize: normalize, encodeShare: encodeShare, decodeShare: decodeShare, EXAMPLE: EXAMPLE, viewOf: viewOf, build: build,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Angou = api;

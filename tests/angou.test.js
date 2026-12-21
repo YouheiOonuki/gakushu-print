@@ -214,3 +214,27 @@ test('暗号の使い方の最初の段落は答えの文、リンクはその�
     '<a href="./">▶ 暗号を作る</a>']);
   assert.deepEqual(Object.values(A.METHODS).map((m) => m.label), ['ずらし', 'いれかえ表', 'え・きごう', 'ばんごう', 'たぬき', 'さかさ']);
 });
+
+test('例: 文が空なら見本に例が出て、同じ文を手で入れた時と同じ紙になる。もとの設定は変わらない（Q-2233）', () => {
+  for (const method of A.METHOD_KEYS) for (const seed of SEEDS) {
+    const own = A.normalize({ method, seed, title: 'てがみ', to: 'はなこ' }), before = JSON.stringify(own);
+    const v = A.viewOf(own, null);
+    assert.equal(v.example, true);
+    const typed = A.viewOf(A.normalize({ ...own, msg: A.EXAMPLE }), null);
+    assert.equal(typed.example, false);
+    const a = A.build(v.state), b = A.build(typed.state);
+    assert.deepEqual(S.sheetsHtml(a), S.sheetsHtml(b));
+    assert.equal(S.sheetsHtml(a).length, 3);
+    assert.deepEqual(a.notes, []);
+    assert.equal(A.detokenize(A.decode(a.cipher, a.key)), A.EXAMPLE);
+    assert.equal(JSON.stringify(own), before);
+    assert.deepEqual(a.key, A.build(own).key);   // 「暗号を とく」のかぎは、例を出しても文が空のときと同じ
+  }
+});
+
+test('例: 本人の文・共有リンク・解読シートだけのときは出ない。共有リンクに例は入らない（Q-2233）', () => {
+  assert.deepEqual(A.viewOf(A.normalize({ msg: 'ひみつ' }), null), { example: false, state: A.normalize({ msg: 'ひみつ' }) });
+  assert.equal(A.viewOf(A.normalize({}), { withMsg: false }).example, false);
+  assert.equal(A.viewOf(A.normalize({ pages: { cipher: false, tool: true, answer: false } }), null).example, false);
+  assert.equal(A.decodeShare('#s=' + A.encodeShare(A.normalize({}), true)).state.msg, '');
+});

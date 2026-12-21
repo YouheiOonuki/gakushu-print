@@ -39,6 +39,7 @@
   function writeForm() {
     document.querySelectorAll('input[name="method"]').forEach(function (r) { r.checked = r.value === state.method; });
     $('msg').value = state.msg;
+    $('msg').placeholder = '例：' + A.EXAMPLE;
     $('key').value = String(state.key);
     $('title').value = state.title; $('to').value = state.to; $('from').value = state.from;
     $('pg-cipher').checked = state.pages.cipher; $('pg-tool').checked = state.pages.tool; $('pg-answer').checked = state.pages.answer;
@@ -60,26 +61,29 @@
 
   var built = null;
   function render() {
-    built = A.build(state);
+    var view = A.viewOf(state, shared), ex = view.example;
+    built = A.build(view.state);
     var b = built, s = b.state;
-    var n = Array.from(s.msg).length;
+    var n = Array.from(state.msg).length;
     $('msg-count').textContent = n + ' / ' + A.MAX_LEN + ' 字';
     $('key-ex').textContent = b.hasAlpha ? '英字は ' + A.shiftAlpha(s.key) + ' ずらす' : '';
     var line = $('cipher-line');
-    if (!b.cipher.length) line.innerHTML = '<span class="lbl">暗号</span>（文を入れると、ここに暗号が出ます）';
-    else if (s.method === 'pict') line.innerHTML = '<span class="lbl">暗号</span>マークは 下の見本と 印刷で 見てください。';
-    else line.innerHTML = '<span class="lbl">暗号</span>' + S.esc(A.cipherText(b.cipher));
+    var lbl = '<span class="lbl">暗号' + (ex ? '（例）' : '') + '</span>';
+    if (!b.cipher.length) line.innerHTML = lbl + '（文を入れると、ここに暗号が出ます）';
+    else if (s.method === 'pict') line.innerHTML = lbl + 'マークは 下の見本と 印刷で 見てください。';
+    else line.innerHTML = lbl + S.esc(A.cipherText(b.cipher));
     $('pv-notes').hidden = !b.notes.length;
     $('pv-notes').textContent = b.notes.join(' ');
     var sheets = S.sheetsHtml(b);
     $('sheets').innerHTML = sheets.length ? sheets.join('') : '<p class="small">印刷する紙を「くわしい設定」で選んでください。</p>';
+    $('sheets').classList.toggle('is-example', ex);
     var kinds = [];
     if (s.pages.cipher && b.cipher.length) kinds.push('暗号文');
     if (s.pages.tool) kinds.push('解読シート');
     if (s.pages.answer && b.cipher.length) kinds.push('答え');
-    $('pv-info').textContent = 'A4 たて ' + sheets.length + ' 枚（' + kinds.join('・') + '）・あんごう ばんごう ' + C.seedLabel(s.seed);
+    $('pv-info').textContent = (ex ? '例・' : '') + 'A4 たて ' + sheets.length + ' 枚（' + kinds.join('・') + '）・あんごう ばんごう ' + C.seedLabel(s.seed);
     $('more-state').textContent = moreState();
-    $('fixbar-type').textContent = A.METHODS[s.method].label + '・A4 ' + sheets.length + ' 枚';
+    $('fixbar-type').textContent = (ex ? '例・' : '') + A.METHODS[s.method].label + '・A4 ' + sheets.length + ' 枚';
     $('decode-hint').textContent = s.method === 'pict' ? 'え・きごう は字で入れられないので、解読シートの表で といてください。' : 'いまの しかた（' + S.keyText(b) + '）で もどします。';
     $('decode-in').disabled = s.method === 'pict';
     runDecode();
@@ -153,9 +157,10 @@
     var out = $('share-url'), msg = $('share-msg-out');
     out.value = url; out.hidden = false;
     if (url.length > A.SHARE_MAX) { msg.textContent = 'リンクが長すぎます。バックアップのファイルで渡してください。'; return; }
-    var done = function () { msg.textContent = 'コピーしました。'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { out.select(); msg.textContent = '選んだリンクをコピーしてください。'; });
-    else { out.select(); msg.textContent = '選んだリンクをコピーしてください。'; }
+    var ex = $('share-msg').checked && A.viewOf(state, shared).example ? '例の文は入っていません。' : '';
+    var done = function () { msg.textContent = 'コピーしました。' + ex; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { out.select(); msg.textContent = '選んだリンクをコピーしてください。' + ex; });
+    else { out.select(); msg.textContent = '選んだリンクをコピーしてください。' + ex; }
   });
   $('shared-keep').addEventListener('click', function () {
     leaveShared();

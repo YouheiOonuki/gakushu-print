@@ -16,13 +16,14 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくても使える */ }
   }
   var state = A.normalize(load());
-  var parsed = A.parseCards(state.text);
+  var parsed = A.viewCards(state.text);   // example: 入力欄が空で、例を見本に出しているか
 
   // --- 画面 ⇄ 設定 ---
   function radio(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
   function setRadio(name, v) { document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) { r.checked = r.value === v; }); }
   function writeForm() {
     $('cards').value = state.text;
+    $('cards').placeholder = A.EXAMPLE;
     setRadio('layout', state.layout);
     setRadio('sides', state.sides);
     setRadio('binding', state.binding);
@@ -53,27 +54,28 @@
 
   function report() {
     var n = parsed.cards.length, h = '';
-    if (n) h += '<p class="ok">' + n + ' 枚のカードです。</p>';
+    if (n && !parsed.example) h += '<p class="ok">' + n + ' 枚のカードです。</p>';
     if (parsed.notes.length) h += '<ul>' + parsed.notes.map(function (t) { return '<li>' + A.esc(t) + '</li>'; }).join('') + '</ul>';
     $('report').innerHTML = h;
   }
 
   function render() {
-    parsed = A.parseCards(state.text);
+    parsed = A.viewCards(state.text);
     report();
     var n = parsed.cards.length;
     var r = A.render(parsed.cards, state, C.CREDIT);
     $('sheets').innerHTML = n ? r.html : '<p class="ak-empty">カードを入れると、ここに印刷の見本が出ます。</p>';
+    $('sheets').classList.toggle('is-example', parsed.example);
     var L = A.LAYOUTS[state.layout];
     $('pv-info').textContent = n
-      ? L.label + '・紙 ' + r.sheets + ' 枚（' + r.pages + ' ページ' + (!state.red && state.sides === 'both' ? '。表と裏が交互' : '') + '）'
+      ? (parsed.example ? '例・' : '') + L.label + '・紙 ' + r.sheets + ' 枚（' + r.pages + ' ページ' + (!state.red && state.sides === 'both' ? '。表と裏が交互' : '') + '）'
       : '';
     $('print').disabled = !n;
     $('flip').disabled = !n;
     $('sides-box').hidden = state.red;
     $('binding-box').hidden = state.red || state.sides === 'front';
     $('more-state').textContent = moreState();
-    $('fixbar-type').textContent = n ? n + ' 枚・紙 ' + r.sheets + ' 枚' : '';
+    $('fixbar-type').textContent = n ? (parsed.example ? '例・' : '') + n + ' 枚・紙 ' + r.sheets + ' 枚' : '';
     fitPreview();
     window.yzUsed?.();
   }
@@ -160,7 +162,7 @@
     var c = parsed.cards[deck[pos]];
     if (!c) return;
     flipped = false; sheetOn = true;
-    $('progress').textContent = (pos + 1) + ' / ' + deck.length;
+    $('progress').textContent = (parsed.example ? '例 ' : '') + (pos + 1) + ' / ' + deck.length;
     paint(c);
     window.yzUsed?.();
   }
@@ -199,7 +201,7 @@
     pos++;
     if (pos < deck.length) { showCard(); return; }
     showScreen('scr-done');
-    $('done-sub').textContent = 'おぼえた ' + known + ' 枚・まだ ' + later.length + ' 枚';
+    $('done-sub').textContent = (parsed.example ? '例・' : '') + 'おぼえた ' + known + ' 枚・まだ ' + later.length + ' 枚';
     $('done-again').hidden = later.length === 0;
   }
   $('know').addEventListener('click', function () { next(true); });
@@ -247,7 +249,7 @@
     return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   }
   $('csv-export').addEventListener('click', function () {
-    if (!parsed.cards.length) { $('backup-msg').textContent = 'カードがありません。'; return; }
+    if (parsed.example || !parsed.cards.length) { $('backup-msg').textContent = 'カードがありません。'; return; }
     download(new Blob(['﻿' + A.toCsv(parsed.cards)], { type: 'text/csv' }), C.TOOL + '-anki-' + ymd() + '.csv');
     $('backup-msg').textContent = 'CSV に書き出しました（Excel で開けます）。';
   });
@@ -266,7 +268,7 @@
       if (/\.csv$/i.test(file.name) || !/^\s*\{/.test(text)) {
         var p = A.parseCards(text);
         if (!p.cards.length) { $('backup-msg').textContent = 'カードとして読める行がありません。'; return; }
-        if (parsed.cards.length && !confirm('いまのカードを、ファイルの ' + p.cards.length + ' 枚に置き換えますか？')) return;
+        if (!parsed.example && parsed.cards.length && !confirm('いまのカードを、ファイルの ' + p.cards.length + ' 枚に置き換えますか？')) return;
         state.text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').slice(0, A.MAX_TEXT);
       } else {
         var r = C.parseBackup(text, C.TOOL, ['anki']);
