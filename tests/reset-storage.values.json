@@ -21,14 +21,8 @@
     "kuku/index.html": [
       "gakushu-print_kuku"
     ],
-    "romaji/index.html": [
-      "gakushu-print_romaji"
-    ],
     "anki/index.html": [
       "gakushu-print_anki"
-    ],
-    "tokei/index.html": [
-      "gakushu-print_tokei"
     ]
   },
   "pageLegacy": {},

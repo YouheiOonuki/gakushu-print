@@ -1,4 +1,4 @@
-// ローマ字（つづり・タイピングの判定・言葉の一覧・プリント・ゲームの記録）のテスト: node --test tests/*.test.js
+// ローマ字（つづり・言葉の一覧・プリント）のテスト: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require('../romaji.js');
@@ -6,14 +6,6 @@ const W = require('../romaji-words.js');
 const K = require('../constants.js');
 const C = require('../calc.js');
 const S = require('../sheets.js');
-const G = require('../romaji/game.js');
-
-const typeAll = (kana, keys, sys) => {
-  const t = R.makeTyper(kana, sys || 'hep');
-  let miss = 0;
-  for (const c of keys) if (!t.key(c).ok) miss++;
-  return { done: t.isDone(), miss };
-};
 
 test('本表（令和7年内閣告示第4号）のつづり: 対照表で本表と第1表がちがう字', () => {
   // 告示の「（付）対照表」の行: シ shi/si、チ chi/ti、ツ tsu/tu、フ fu/hu、ヲ o、ジ ji/zi、ヂ ji/zi、ヅ zu/zu、シャ sha/sya、チャ cha/tya、ジャ ja/zya、ヂャ ja/zya
@@ -47,50 +39,6 @@ test('添え書きの例: ん n・n\'、っ は子音字を重ねる（ch は c�
   assert.equal(R.spell('にっちょく', 'kun'), 'nittyoku');
 });
 
-test('タイピング: ヘボン式・訓令式・IME の打ち方のどれでも正解', () => {
-  const ok = [
-    ['しんぶん', 'shinbun'], ['しんぶん', 'sinbun'], ['しんぶん', 'cinbun'],
-    ['つくえ', 'tsukue'], ['つくえ', 'tukue'], ['ふじ', 'fuji'], ['ふじ', 'huzi'],
-    ['ちきゅう', 'chikyuu'], ['ちきゅう', 'tikyuu'], ['ちゃ', 'cha'], ['ちゃ', 'tya'], ['ちゃ', 'cya'], ['ちゃ', 'chixya'], ['じゃ', 'ja'], ['じゃ', 'zya'], ['じゃ', 'jya'],
-    ['はなぢ', 'hanaji'], ['はなぢ', 'hanazi'], ['はなぢ', 'hanadi'],
-    ['ほっかいどう', 'hokkaidou'], ['にっきちょう', 'nikkichou'], ['にっきちょう', 'nikkityou'], ['にっきちょう', 'nixtukichou'], ['まっちゃ', 'maccha'], ['まっちゃ', 'mattya'], ['まっちゃ', 'matcha'],
-    ['せんえん', 'sennen'], ['せんえん', "sen'en"], ['きんようび', 'kinnyoubi'], ['みんな', 'minnna'],
-    ['ほん', 'hon'], ['ほん', 'honn'], ['さんすう', 'sansuu'], ['さんすう', 'sannsuu'],
-  ];
-  for (const [k, s] of ok) assert.deepEqual(typeAll(k, s), { done: true, miss: 0 }, k + ' ' + s);
-  // 大文字（CapsLock）でも
-  assert.deepEqual(typeAll('やま', 'YAMA'), { done: true, miss: 0 });
-});
-
-test('タイピング: まちがいは数え、進まない。IME で読みが変わる打ち方はまちがい', () => {
-  assert.deepEqual(typeAll('やま', 'yqama'), { done: true, miss: 1 });
-  // せんえん を senen と打つと IME では せねん になる → n の次の e はまちがい
-  const t = typeAll('せんえん', 'senen');
-  assert.equal(t.done, false);
-  assert.ok(t.miss >= 1);
-  // きんようび を kinyoubi → きにょうび
-  assert.equal(typeAll('きんようび', 'kinyoubi').done, false);
-});
-
-test('タイピング: お手本（残りの打ち方）は選んだつづり、打ち始めた形に合わせる', () => {
-  const t = R.makeTyper('しゃしん', 'hep');
-  assert.deepEqual(t.guide(), { typed: '', rest: 'shashin' });
-  t.key('s'); t.key('y');
-  assert.equal(t.guide().rest.slice(0, 1), 'a');
-  assert.deepEqual(R.makeTyper('しゃしん', 'kun').guide(), { typed: '', rest: 'syasin' });
-  assert.equal(R.typingOf('せんえん', 'hep'), 'sennen');     // キーボードでは nn
-  assert.equal(R.typingOf('ほん', 'hep'), 'hon');
-  assert.equal(R.makeTyper('しゃしん', 'hep').current(), 'しゃ');
-});
-
-test('ん で終わる語: n 1 つで打ち終わり、続けて押した n は数えない', () => {
-  const t = R.makeTyper('ほん', 'hep');
-  for (const c of 'hon') t.key(c);
-  assert.equal(t.isDone(), true);
-  assert.equal(t.key('n').ignored, true);
-  assert.equal(t.key('n').ok, false);        // 2 つ目からは受け流さない
-});
-
 test('言葉の一覧: 学年ごとに、その学年までの配当表の漢字だけ・その学年の字を 1 字以上。よみはすべてローマ字にできる', () => {
   const byGrade = K.kanjiByGrade.value;
   const g = {};
@@ -106,8 +54,6 @@ test('言葉の一覧: 学年ごとに、その学年までの配当表の漢字
       assert.match(x.k, /^[ぁ-ゖ]+$/, x.w);
       assert.ok(R.chunks(x.k), x.k);
       assert.ok(R.spell(x.k, 'hep') && R.spell(x.k, 'kun'), x.k);
-      // お手本の打ち方で、そのまま打ち終われる（両方のつづり）
-      for (const sys of ['hep', 'kun']) assert.deepEqual(typeAll(x.k, R.typingOf(x.k, sys), sys), { done: true, miss: 0 }, x.k + ' ' + sys);
       assert.ok(!seen.has(x.w), '重複 ' + x.w);
       seen.add(x.w);
     }
@@ -120,9 +66,9 @@ test('ローマ字表: 清音 11 行・濁音 5 行・拗音 11 行。表の字�
   assert.equal(R.TABLE.yoon.length, 11);
   assert.deepEqual(R.tableRow('や・ゆ・よ'), ['や', '', 'ゆ', '', 'よ']);
   assert.deepEqual(R.tableRow('きゃきゅきょ'), ['きゃ', 'きゅ', 'きょ']);
-  const pool = G.kanaPool();
+  const pool = Object.values(R.TABLE).flat().flatMap(R.tableRow).filter(Boolean);
   assert.equal(pool.length, 46 + 25 + 33);
-  for (const x of pool) assert.ok(R.spell(x.k, 'hep'), x.k);
+  for (const x of pool) assert.ok(R.spell(x, 'hep'), x);
 });
 
 test('プリント: ローマ字の言葉は 1 枚 10 語、答えは「自分で書く」だけ。表は 1 枚で答えなし', () => {
@@ -155,35 +101,6 @@ test('プリント: ローマ字の言葉は 1 枚 10 語、答えは「自分�
   assert.equal(again.r.html, a.r.html);
   const back = C.decodeShare('#s=' + C.encodeShare(a.s));
   assert.deepEqual(back.romaji, a.s.romaji);
-});
-
-test('ゲーム: 設定・問題の並び・記録の正規化', () => {
-  assert.deepEqual(G.normalizeSettings({}), { level: '3', sys: 'hep', guide: true, count: 10 });
-  assert.deepEqual(G.normalizeSettings({ level: 'x', sys: 'kun', guide: false, count: 99 }), { level: '3', sys: 'kun', guide: false, count: 10 });
-  const s = G.normalizeSettings({ level: '1', count: 20 });
-  const qs = G.makeQuestions(s, 42);
-  assert.equal(qs.length, 20);
-  assert.equal(new Set(qs.map((q) => q.w)).size, 20);    // 一覧が 20 語以上なら重ならない
-  assert.deepEqual(G.makeQuestions(s, 42), qs);
-  const r0 = G.normalizeRecords(null);
-  const r1 = G.addResult(r0, s, 30000, 50, 2, ['し', 'し', 'ちゃ'], '2026-09-25');
-  assert.equal(r1.isBest, true);
-  assert.equal(r1.rec.miss['し'], 2);
-  assert.equal(G.perMinute(50, 30000), 100);
-  const r2 = G.addResult(r1.rec, s, 40000, 50, 0, [], '2026-09-26');
-  assert.equal(r2.isBest, false);
-  assert.equal(r2.rec.best['1|20'].ms, 30000);
-  assert.equal(r2.rec.plays, 2);
-  // 壊れた記録は捨てる
-  const bad = G.normalizeRecords({ best: { '9|10': { ms: 1 }, '1|10': { ms: -5 }, '2|20': { ms: 12345, miss: 3, keys: 40 } }, miss: { 'x': 3, 'し': 'a', 'ちゃ': 2 } });
-  assert.deepEqual(Object.keys(bad.best), ['2|20']);
-  assert.deepEqual(bad.miss, { 'ちゃ': 2 });
-  // プリントへのリンク
-  const h = G.printHash(G.normalizeSettings({ level: '5', sys: 'kun' }), 9);
-  const st = C.decodeShare('#' + h);
-  assert.equal(st.type, 'romaji');
-  assert.equal(st.romaji.grade, 5);
-  assert.equal(st.romaji.sys, 'kun');
 });
 
 test('constants.js: つづりの出典と確認日', () => {

@@ -28,8 +28,8 @@ const guides = ['guide.html', 'en/guide.html', ...fs.readdirSync(ROOT, { withFil
 // 日付のある guide（無いものは比べない。日付を足すと画面の文が増える、D406）
 const dated = guides.filter((g) => guideDate(g));
 
-test('日付のある guide が 1 枚以上ある（読み取りの型が壊れていない）', () => {
-  assert.ok(dated.length >= 3, dated.join(','));
+test('日付のある guide が 2 枚以上ある（読み取りの型が壊れていない）', () => {
+  assert.ok(dated.length >= 2, dated.join(','));
 });
 
 for (const g of dated) {

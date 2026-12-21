@@ -1,10 +1,10 @@
 /* ===========================
-   遊ぶ画面（九九ゲーム・ローマ字タイピング・暗記カード・丸つけカメラ・時計の読み方）。style.css のトークンと部品の上に重ねる
+   遊ぶ画面（九九ゲーム・暗記カード・丸つけカメラ）。style.css のトークンと部品の上に重ねる
    スマホ縦で、問題とボタンが 1 画面に収まるようにする（SCREEN.md 1.3）
    =========================== */
 
 /* ===========================
-   土台のページ（九九ゲーム・ローマ字タイピング）の見た目。共通の皮のページには効かない
+   土台のページ（九九ゲーム）の見た目。共通の皮のページには効かない
    =========================== */
 :where(html[data-skin="base"]) .play-page .app-header { padding: 0.7rem 1rem 0.6rem; }
 :where(html[data-skin="base"]) .play-page .app-header h1 { font-size: 1.2rem; }
@@ -61,19 +61,6 @@
 :where(html[data-skin="base"]) .rec-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0.4rem 0; }
 :where(html[data-skin="base"]) .rec-table th, :where(html[data-skin="base"]) .rec-table td { border-bottom: 1px solid var(--border); padding: 0.25rem 0.3rem; text-align: left; }
 :where(html[data-skin="base"]) .rec-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
-:where(html[data-skin="base"]) .word { text-align: center; margin: 0.8rem 0 0.2rem; }
-:where(html[data-skin="base"]) .word .kanji { font-size: clamp(2rem, 11vw, 3rem); font-weight: 700; line-height: 1.25; }
-:where(html[data-skin="base"]) .word .kana { font-size: 1.1rem; color: var(--muted); }
-:where(html[data-skin="base"]) .roma { text-align: center; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: clamp(1.5rem, 8vw, 2.1rem); letter-spacing: 0.06em; min-height: 1.4em; margin: 0.3rem 0; overflow-wrap: anywhere; }
-:where(html[data-skin="base"]) .roma .done { color: var(--accent); }
-:where(html[data-skin="base"]) .roma .rest { color: var(--muted); opacity: 0.7; }
-:where(html[data-skin="base"]) .roma .rest.hide { opacity: 0; }
-:where(html[data-skin="base"]) .roma .miss { color: var(--warn); }
-:where(html[data-skin="base"]) .type-box { display: block; width: 100%; max-width: 22rem; margin: 0.5rem auto; padding: 0.55rem; font-size: 1.1rem; text-align: center; border: 2px solid var(--accent); border-radius: 8px; background: var(--card); color: var(--text); ime-mode: disabled; }
-:where(html[data-skin="base"]) .ime-warn { text-align: center; color: var(--warn); font-weight: 700; font-size: 0.9rem; }
-:where(html[data-skin="base"]) .kb-hint { text-align: center; }
-:where(html[data-skin="base"]) .next-key { display: inline-block; min-width: 2.2rem; border: 2px solid var(--accent); border-radius: 6px; padding: 0 0.4rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
-:where(html[data-skin="base"]) .menu select { padding: 0.45rem 0.5rem; font-size: 1rem; font-family: inherit; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); min-height: 44px; max-width: 100%; }
 :where(html[data-skin="base"]) .card.result h2.result-title { font-size: 2.2rem; border: none; margin-bottom: 0.2rem; padding-bottom: 0; }
 :where(html[data-skin="base"]) .play .question { margin-top: auto; }
 :where(html[data-skin="base"]) .play .fb { margin-bottom: auto; }
@@ -82,49 +69,29 @@
 :where(html[data-skin="base"]) .ready-bar .timer { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
 :where(html[data-skin="base"]) .ready .question { margin: 0.4rem 0 0.1rem; font-size: clamp(2rem, 11vw, 3.2rem); }
 :where(html[data-skin="base"]) #set-box .menu { border: 0; padding: 0; margin: 0; min-width: 0; }
-:where(html[data-skin="base"]) .ready .word { margin: 0.4rem 0 0; }
-:where(html[data-skin="base"]) .ready .roma { margin: 0.2rem 0 0; }
 :where(html[data-skin="base"]) .question.ok .slot { animation: play-pop 0.18s ease-out; }
-:where(html[data-skin="base"]) .word.pop { animation: play-pop 0.2s ease-out; }
 :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result-title { animation: play-rise 0.35s ease-out; }
 :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result .new { animation: play-pop 0.4s ease-out 0.3s both; }
 @media (prefers-reduced-motion: reduce) {
-  :where(html[data-skin="base"]) .question.ok .slot, :where(html[data-skin="base"]) .word.pop, :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result-title, :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result .new { animation: none; }
+  :where(html[data-skin="base"]) .question.ok .slot, :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result-title, :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result .new { animation: none; }
 }
 
 /* ===========================
-   共通の皮のページ（暗記カード・丸つけカメラ・時計の読み方）
+   共通の皮のページ（暗記カード・丸つけカメラ）
    =========================== */
 :where(html:not([data-skin="base"])) .play-page .app-header { padding: var(--sp-2) var(--sp-4); }
 :where(html:not([data-skin="base"])) .play-page .app-header .subtitle { margin-top: 0; }
 :where(html:not([data-skin="base"])) .crumb { font-size: var(--fs-s); }
 :where(html:not([data-skin="base"])) .crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
 :where(html:not([data-skin="base"])) .play-page .app-main { max-width: 560px; padding: var(--sp-3) var(--sp-4); }
-:where(html:not([data-skin="base"])) .menu legend { font-weight: 700; margin-bottom: var(--sp-1); }
-:where(html:not([data-skin="base"])) .opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0; }
-:where(html:not([data-skin="base"])) .opt-label { font-size: var(--fs-s); color: var(--muted); min-width: 4.2em; }
-:where(html:not([data-skin="base"])) .start-row { text-align: center; margin: var(--sp-4) 0 var(--sp-1); }
 :where(html:not([data-skin="base"])) .btn-big { font-size: var(--fs-l); padding: 0 var(--sp-8); min-height: 52px; }
-:where(html:not([data-skin="base"])) .best-line { text-align: center; min-height: 1.2em; }
 :where(html:not([data-skin="base"])) .btn-col { display: grid; gap: var(--sp-3); margin: var(--sp-3) 0; }
 :where(html:not([data-skin="base"])) .btn-col .btn { width: 100%; }
-/* 出題 */
 /* 出題中は見出しを隠して、問題とボタンを 1 画面に収める */
 :where(html:not([data-skin="base"])) body.playing .app-header { display: none; }
 :where(html:not([data-skin="base"])) .play { display: flex; flex-direction: column; min-height: calc(100dvh - 1.6rem); }
 :where(html:not([data-skin="base"])) .play-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
-:where(html:not([data-skin="base"])) .fb { text-align: center; min-height: 1.6em; font-size: var(--fs-m); font-weight: 700; }
-:where(html:not([data-skin="base"])) .fb.ok { color: var(--ok); }
-:where(html:not([data-skin="base"])) .fb.ng { color: var(--warn); }
-:where(html:not([data-skin="base"])) .play .fb { margin-bottom: auto; }
 /* 結果 */
 :where(html:not([data-skin="base"])) .result { text-align: center; }
 :where(html:not([data-skin="base"])) .result-title { font-variant-numeric: tabular-nums; }
-:where(html:not([data-skin="base"])) .result .new { display: inline-block; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); padding: 0 var(--sp-3); font-size: var(--fs-m); font-weight: 700; margin-top: var(--sp-1); }
-:where(html:not([data-skin="base"])) .miss-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-top: var(--sp-2); list-style: none; }
-:where(html:not([data-skin="base"])) .miss-list li { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 var(--sp-2); font-variant-numeric: tabular-nums; }
-:where(html:not([data-skin="base"])) .rec-table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); margin: var(--sp-1) 0; }
-:where(html:not([data-skin="base"])) .rec-table th, :where(html:not([data-skin="base"])) .rec-table td { border-bottom: 1px solid var(--border); padding: var(--sp-1); text-align: left; }
-:where(html:not([data-skin="base"])) .rec-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
-:where(html:not([data-skin="base"])) .menu select { max-width: 100%; }
 :where(html:not([data-skin="base"])) .card.result h2.result-title { font-size: var(--fs-xl); margin-bottom: var(--sp-1); }

@@ -51,15 +51,6 @@
       url: 'https://www.askul.co.jp/p/354133/',
       checked: '2026-10-02',
     },
-    // 時計の読み方（tokei/）の使い方ページの「何年生で習うか」。小学校学習指導要領（平成29年告示）第2章第3節 算数
-    // 第1学年 C(2)ア(ア)「日常生活の中で時刻を読むこと。」（66 ページ）、第2学年 C(2)ア(ア)「日，時，分について知り，それらの関係を理解すること。」（69 ページ）
-    tokeiCurriculum: {
-      value: { readGrade: 1, unitsGrade: 2 },
-      label: '小学校学習指導要領（平成29年告示）算数 第1学年・第2学年 C 測定 (2)',
-      source: '文部科学省「小学校学習指導要領（平成29年告示）」',
-      url: 'https://www.mext.go.jp/content/1413522_001.pdf',
-      checked: '2026-10-02',
-    },
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = CONSTANTS;

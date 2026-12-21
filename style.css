@@ -3,7 +3,7 @@
    色・字・角・線は皮のトークンだけを使う。ここに書くのは配置とこの道具だけの部品
    ダークモードは端末の設定に自動で合わせる（prefers-color-scheme。手動切替は付けない）
    プリント（.sheet）は紙なので、ダークモードでも白地・黒字のまま
-   九九ゲーム・ローマ字タイピング（<html data-skin="base"> の土台）は皮が外れる。その見た目は「土台のページの見た目」の節が持つ
+   九九ゲーム（<html data-skin="base"> の土台）は皮が外れる。その見た目は「土台のページの見た目」の節が持つ
    =========================== */
 /* yorozu-common:begin v2 — サイト共通の土台と皮。正本は youheioonuki.github.io の tools/common/v2/base.css と skin.css（yorozu-plans DESIGN.md）。
    この begin〜end の間は手で直さない（tools/sync-common.mjs で全ツールに配る。ツール固有の上書きは end の後に書く） */
@@ -83,7 +83,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* yorozu-common:end */
 
 /* ===========================
-   土台のページ（九九ゲーム・ローマ字タイピング）の見た目。共通の皮のページには効かない
+   土台のページ（九九ゲーム）の見た目。共通の皮のページには効かない
    皮が外れるので、色・字・角のトークンと、これらの画面が使う部品の見た目をここで持つ（v1 の和紙の配色のまま）
    =========================== */
 :where(html[data-skin="base"]) {
