@@ -33,8 +33,8 @@
           : o.carry === 'with' ? (o.op === 'add' ? 'くりあがり あり' : o.op === 'sub' ? 'くりさがり あり' : 'くりあがり・くりさがり あり') : '';
         return { main: op, sub: LEVEL_KIDS[o.level] + (c ? '（' + c + '）' : '') + (o.style === 'tate' ? '・ひっさん' : '') };
       }
-      case 'kuku':
-        return { main: 'かけざん（九九）', sub: o.dans.join('・') + ' のだん' + (o.order === 'random' ? '（ばらばら）' : o.order === 'rev' ? '（ぎゃくから）' : '') };
+      case 'kuku':   // o.sub は九九ゲームの「にがてだけ」が入れる（保存・共有の設定には無い）
+        return { main: 'かけざん（九九）', sub: o.sub || o.dans.join('・') + ' のだん' + (o.order === 'random' ? '（ばらばら）' : o.order === 'rev' ? '（ぎゃくから）' : '') };
       case 'hyaku':
         return { main: (o.size === 10 ? 'ひゃくます' : '25ます') + ' けいさん', sub: o.op === 'add' ? 'たしざん' : o.op === 'sub' ? 'ひきざん' : 'かけざん' };
       case 'clock':

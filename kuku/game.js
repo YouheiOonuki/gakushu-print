@@ -11,6 +11,13 @@
   var COUNTS = [10, 20, 0];          // 0 = 選んだ段の全部（段の数 × 9）
   var MAX_MISS_KEYS = 200;
   var MAX_BEST = 100;
+  var ALL_DANS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  // にがての決め方（yorozu-plans 企画書 33 の 11.3）
+  var SLOW_TIMES = 2;                // おそかった: その回の中央値の何倍を超えたら
+  var SLOW_MS = 3000;                // おそかった: かつ、この時間を超えたら
+  var CLEAR_STREAK = 2;              // にがてから外れる: 続けて何回すぐに答えたら
+  // 記録が無いときに見せるプリントの見本
+  var SAMPLE = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4'];
 
   function uniqSorted(a) {
     return (Array.isArray(a) ? a : []).map(Number)
@@ -25,9 +32,9 @@
     var dir = o.dir === 'rev' ? 'rev' : 'fwd';
     var order = o.order === 'seq' ? 'seq' : 'random';
     if (dir === 'rev') order = 'random';     // 逆は答えの並びをばらばらにだけ出す
-    var count = COUNTS.indexOf(Number(o.count)) >= 0 ? Number(o.count) : 10;
+    var count = COUNTS.indexOf(Number(o.count)) >= 0 ? Number(o.count) : 20;
     if (order === 'seq') count = 0;           // 順番どおりは選んだ段の全部
-    return { dir: dir, dans: dans.length ? dans : [2], order: order, count: count };
+    return { dir: dir, dans: dans.length ? dans : ALL_DANS.slice(), order: order, count: count };
   }
 
   /** 選んだ段の答え（重なりなし、小さい順）。逆のときの問題のもと */
@@ -112,59 +119,150 @@
       if (n > 0) miss[k] = Math.min(n, 9999);
     });
     var plays = Math.round(Number(o.plays));
-    return { best: best, miss: miss, plays: plays > 0 ? Math.min(plays, 999999) : 0 };
+    return { best: best, miss: miss, state: normalizeKukuState(o.state, miss), plays: plays > 0 ? Math.min(plays, 999999) : 0 };
+  }
+
+  /** 問題のキー（6×7、逆は =42）が指す九九。逆は、その答えになる式の全部 */
+  function kukuKeys(k) {
+    return k[0] === '=' ? pairsOf(Number(k.slice(1))).map(function (ab) { return ab[0] + '×' + ab[1]; }) : [k];
+  }
+
+  /**
+   * 九九ごとの今の状態をそろえる: { '6×7': { s: 'm' まちがえた／'s' おそかった／'q' すぐ答えた, q: にがての間に続けてすぐ答えた回数 } }
+   * まだ出ていない九九は持たない。state の無い前の形の記録は、まちがえた数（miss）の在る九九を「まちがえた」にする
+   */
+  function normalizeKukuState(v, miss) {
+    var out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) {
+      Object.keys(miss).forEach(function (k) { kukuKeys(k).forEach(function (t) { out[t] = { s: 'm', q: 0 }; }); });
+      return out;
+    }
+    Object.keys(v).forEach(function (k) {
+      var e = v[k];
+      if (!/^[1-9]×[1-9]$/.test(k) || !e || ['m', 's', 'q'].indexOf(e.s) < 0) return;
+      var q = Math.round(Number(e.q));
+      out[k] = { s: e.s, q: e.s !== 'q' && q > 0 ? Math.min(q, CLEAR_STREAK - 1) : 0 };
+    });
+    return out;
+  }
+
+  /**
+   * 端末に在った中身（JSON を読んだ物。読めなければ null）から、画面が使う形を作る。
+   * 前の頁は開いただけで出し方（2 の段・ばらばら・10 問）を保存していたので、1 回も遊んでいない前の形の出し方は今の既定にする
+   */
+  function loadData(raw) {
+    var o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var records = normalizeRecords(o.records);
+    var untouched = !records.plays && !(o.records && o.records.state) && o.settings && bestKey(normalizeSettings(o.settings)) === 'fwd|2|random|10';
+    return { settings: normalizeSettings(untouched ? null : o.settings), records: records };
+  }
+
+  function median(a) {
+    var b = a.slice().sort(function (x, y) { return x - y; }), h = b.length >> 1;
+    return !b.length ? 0 : b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2;
+  }
+
+  /**
+   * 1 回分の答えを、まちがえた・おそかった・すぐ答えた に分ける
+   * まちがえたあと、答えを見てからもう一度出た問題は数えない
+   * @param {{q: object, digits: string, ok: boolean, ms: number}[]} answers 答えた順。ms は問題が出てから押し終わるまで（0 は計れなかった）
+   * @param {number} [base] 中央値を前の回から引き継ぐとき（まちがえた問題だけの回）
+   * @returns {{median: number, wrongs: string[], missed: string[], slow: string[], events: {k: string, s: string}[]}}
+   *   wrongs はまちがえた問題のキー（重なりあり）、missed はその重なりなし、slow はおそかった九九、events は状態の動き
+   */
+  function judgeRound(answers, base) {
+    var wrongs = [], gone = {}, first = [], events = [];
+    answers.forEach(function (x) {
+      var keys = x.ok ? [x.q.p ? x.digits[0] + '×' + x.digits[1] : missKey(x.q)] : kukuKeys(missKey(x.q));
+      if (!x.ok) wrongs.push(missKey(x.q));
+      keys.forEach(function (k) {
+        if (gone[k]) return;
+        if (!x.ok) { gone[k] = true; events.push({ k: k, s: 'm' }); }
+        else if (x.ms > 0) { var e = { k: k, s: 'q', ms: x.ms }; first.push(e); events.push(e); }
+      });
+    });
+    var med = base || median(first.map(function (e) { return e.ms; }));
+    first.forEach(function (e) { if (e.ms > med * SLOW_TIMES && e.ms > SLOW_MS) e.s = 's'; });
+    var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
+    return {
+      median: med, wrongs: wrongs, missed: uniq(wrongs),
+      slow: uniq(first.filter(function (e) { return e.s === 's' && !gone[e.k]; }).map(function (e) { return e.k; })),
+      events: events.map(function (e) { return { k: e.k, s: e.s }; }),
+    };
+  }
+
+  /** 状態を 1 回分だけ進める（元は変えない）。にがての九九は、続けて CLEAR_STREAK 回すぐに答えたら外れる */
+  function applyEvents(state, events) {
+    var out = JSON.parse(JSON.stringify(state));
+    events.forEach(function (e) {
+      var cur = out[e.k];
+      if (e.s === 'q' && cur && cur.s !== 'q' && cur.q + 1 < CLEAR_STREAK) out[e.k] = { s: cur.s, q: cur.q + 1 };
+      else out[e.k] = { s: e.s, q: 0 };
+    });
+    return out;
   }
 
   /**
    * 1 回を終えたときの記録の更新（元の記録は変えずに新しいものを返す）
    * @param {object} rec normalizeRecords 済み
-   * @param {object} s 設定
+   * @param {object|null} s 設定。null は「まちがえた問題だけ」の回（いちばん速い時間と回数は動かさない）
    * @param {number} ms かかった時間
-   * @param {string[]} missed まちがえた問題のキー（重なりあり）
+   * @param {object} round judgeRound の戻り値
    * @param {string} date YYYY-MM-DD
    * @returns {{rec: object, isBest: boolean, prevMs: number|null}}
    */
-  function addResult(rec, s, ms, missed, date) {
+  function addResult(rec, s, ms, round, date) {
     var r = normalizeRecords(JSON.parse(JSON.stringify(rec)));
-    var k = bestKey(s);
-    var prev = r.best[k] ? r.best[k].ms : null;
-    var isBest = prev === null || ms < prev;
-    if (isBest) r.best[k] = { ms: Math.round(ms), date: date };
-    missed.forEach(function (m) { r.miss[m] = (r.miss[m] || 0) + 1; });
-    r.plays++;
+    var prev = null, isBest = false;
+    if (s) {
+      var k = bestKey(s);
+      prev = r.best[k] ? r.best[k].ms : null;
+      isBest = prev === null || ms < prev;
+      if (isBest) r.best[k] = { ms: Math.round(ms), date: date };
+      r.plays++;
+    }
+    round.wrongs.forEach(function (m) { r.miss[m] = (r.miss[m] || 0) + 1; });
+    r.state = applyEvents(r.state, round.events);
     return { rec: normalizeRecords(r), isBest: isBest, prevMs: prev };
   }
 
-  /** にがて（まちがえた数の多い順。同じ数は小さい順） */
-  function weakList(rec, dir, limit) {
-    return Object.keys(rec.miss).filter(function (k) { return dir === 'rev' ? k[0] === '=' : k[0] !== '='; })
-      .sort(function (x, y) { return rec.miss[y] - rec.miss[x] || (x < y ? -1 : 1); })
-      .slice(0, limit || 12);
+  /** 今のにがて（まちがえた・おそかった）。段の順 */
+  function weakKeys(rec) {
+    return Object.keys(rec.state).filter(function (k) { return rec.state[k].s !== 'q'; }).sort();
   }
 
   /** 秒の表示（12.3） */
   function secText(ms) { return (Math.floor(ms / 100) / 10).toFixed(1); }
 
   /**
-   * まちがえた九九を学習プリント（九九・入れた問題だけ）の共有リンクにする（# 以降。名前は入れない）
-   * 逆の問題は、その答えになる式をすべて入れる
+   * プリント 1 部の中身（学習プリントの九九と同じ作り。calc.js の buildWorkbook → sheets.js の render）
+   * @param {object} o kind: weak（keys の九九だけ）／dan（dans の段。order は seq か random）／all（81 問）
+   * @param {number} seed
+   * @returns {{wb: object, state: object}} そのまま Sheets.render に渡す
    */
-  function printHash(missedKeys, seed) {
-    var lines = [], seen = {};
-    missedKeys.forEach(function (k) {
-      var list = k[0] === '=' ? pairsOf(Number(k.slice(1))) : [k.split('×').map(Number)];
-      list.forEach(function (ab) { var t = ab[0] + '×' + ab[1]; if (!seen[t]) { seen[t] = true; lines.push(t); } });
-    });
-    if (!lines.length) return '';
-    var dans = uniqSorted(lines.map(function (t) { return Number(t[0]); }));
-    var st = { type: 'kuku', seed: seed >>> 0, kuku: { dans: dans, order: 'random', count: 20, pages: 1, custom: lines.join('\n'), customMode: lines.length >= 10 ? 'only' : 'mix' } };
-    return 's=' + Calc.encodeShare(st, false);
+  function buildPrint(o, seed) {
+    var dans = o.kind === 'dan' ? uniqSorted(o.dans) : ALL_DANS;
+    var seq = o.kind === 'dan' && o.order === 'seq';
+    var keys = o.kind === 'weak' ? o.keys : [];
+    if (o.kind !== 'weak') dans.forEach(function (d) { for (var i = 1; i <= 9; i++) keys.push(d + '×' + i); });
+    var n = keys.length;
+    // 1 枚の問題数は、紙の少ないほう（同じ枚数なら字の大きいほう）
+    var count = Math.ceil(n / 20) <= Math.ceil(n / 30) ? 20 : 30;
+    var state = Calc.normalizeState({ type: 'kuku', seed: seed >>> 0, kuku: {
+      dans: dans, order: seq ? 'seq' : 'random', count: count, customMode: 'only',
+      custom: seq ? '' : Calc.makeRng(seed, 909).shuffle(keys).join('\n'),
+    } });
+    if (o.kind === 'weak') state.kuku.sub = 'にがてな 九九';
+    var wb = Calc.buildWorkbook(state, {});
+    if (n <= 10) wb.pages.forEach(function (p) { p.count = 10; });   // 10 問までは、たし算の 10 問と同じ大きい字
+    return { wb: wb, state: state };
   }
 
   var api = {
-    COUNTS: COUNTS, normalizeSettings: normalizeSettings, products: products, pairsOf: pairsOf, totalOf: totalOf,
+    COUNTS: COUNTS, SAMPLE: SAMPLE, normalizeSettings: normalizeSettings, products: products, pairsOf: pairsOf, totalOf: totalOf,
     makeQuestions: makeQuestions, needDigits: needDigits, judge: judge, missKey: missKey, bestKey: bestKey,
-    normalizeRecords: normalizeRecords, addResult: addResult, weakList: weakList, secText: secText, printHash: printHash,
+    normalizeRecords: normalizeRecords, loadData: loadData, judgeRound: judgeRound, applyEvents: applyEvents,
+    addResult: addResult, weakKeys: weakKeys, secText: secText, buildPrint: buildPrint,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KukuGame = api;

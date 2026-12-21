@@ -69,6 +69,31 @@
 :where(html[data-skin="base"]) .ready-bar .timer { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
 :where(html[data-skin="base"]) .ready .question { margin: 0.4rem 0 0.1rem; font-size: clamp(2rem, 11vw, 3.2rem); }
 :where(html[data-skin="base"]) #set-box .menu { border: 0; padding: 0; margin: 0; min-width: 0; }
+:where(html[data-skin="base"]) .card.result h2.result-title.is-text { font-size: 1.3rem; }
+:where(html[data-skin="base"]) .result-time { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+:where(html[data-skin="base"]) .result h3 { font-size: 0.9rem; margin-top: 0.8rem; }
+:where(html[data-skin="base"]) .timeattack h1 { word-break: keep-all; }
+/* プリントの見本（問題の紙と、その右に小さい答えの紙）。紙に出す大きさは style.css の印刷の規則のまま */
+@media screen {
+  :where(html[data-skin="base"]) .timeattack .sheets { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px; min-height: 0; margin: 0.6rem 0 0; padding: 2px; }
+  :where(html[data-skin="base"]) .timeattack .sheets .sheet { margin: 0; flex: none; }
+}
+:where(html[data-skin="base"]) #kinds { gap: 0.35rem; }
+:where(html[data-skin="base"]) #kinds label { min-height: 44px; padding: 0.25rem 0.55rem; }
+:where(html[data-skin="base"]) #pdan-box { border: 0; padding: 0; margin: 0; min-width: 0; }
+:where(html[data-skin="base"]) .print-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.8rem; margin-top: 0.7rem; }
+:where(html[data-skin="base"]) .print-row .small { margin: 0; }
+/* 九九の表 */
+:where(html[data-skin="base"]) .kuku-map { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+:where(html[data-skin="base"]) .kuku-map th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+:where(html[data-skin="base"]) .kuku-map td { position: relative; border: 1px solid var(--border); height: 2rem; font-weight: 700; line-height: 1; }
+:where(html[data-skin="base"]) .kuku-map tr:first-child td { border: 0; }
+:where(html[data-skin="base"]) .st-m { background: var(--accent); color: var(--card); }
+:where(html[data-skin="base"]) .st-s { background: var(--accent-soft); color: var(--accent); }
+:where(html[data-skin="base"]) .st-q { color: var(--ok); }
+:where(html[data-skin="base"]) .st-n { color: var(--muted); }
+:where(html[data-skin="base"]) .map-key { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.9rem; margin-top: 0.6rem; font-size: 0.85rem; }
+:where(html[data-skin="base"]) .map-key span { display: inline-block; width: 1.6em; text-align: center; font-weight: 700; border: 1px solid var(--border); }
 :where(html[data-skin="base"]) .question.ok .slot { animation: play-pop 0.18s ease-out; }
 :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result-title { animation: play-rise 0.35s ease-out; }
 :where(html[data-skin="base"]) .timeattack #scr-result:not([hidden]) .result .new { animation: play-pop 0.4s ease-out 0.3s both; }

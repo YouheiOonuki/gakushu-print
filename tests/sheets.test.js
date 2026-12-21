@@ -124,6 +124,12 @@ test('九九（順番どおり）: 段の数で 1 ページに入る', () => {
   assert.equal(three.pages.length, 2);
 });
 
+test('九九の見出しの差し替え（sub）は九九ゲームだけ。保存・共有の設定からは入らない', () => {
+  const { r, s } = build({ type: 'kuku', kuku: { dans: [2], order: 'random', sub: 'にがて' } });
+  assert.equal(s.kuku.sub, undefined);
+  assert.match(r.html, /2 のだん（ばらばら）/);
+});
+
 test('すべての種類で、同じ種なら同じ HTML（見本と印刷が一致する）', () => {
   for (const type of C.TYPES) {
     const a = build({ type, seed: 55 }).r.html, b = build({ type, seed: 55 }).r.html;
