@@ -29,6 +29,7 @@
   }
   function show(id) {
     ['scr-menu', 'scr-play', 'scr-result'].forEach(function (s) { $(s).hidden = s !== id; });
+    $('r-btns').hidden = id !== 'scr-result';
     var playing = id === 'scr-play';
     ['sec-preview', 'scr-rest'].forEach(function (s) { $(s).hidden = playing; });
     document.body.classList.toggle('playing', playing);
@@ -265,8 +266,9 @@
     save();
     last = { s: p.s, round: round };
     var time = G.secText(ms) + ' びょう';
-    var clean = !round.missed.length && !round.slow.length;
-    $('r-title').textContent = clean ? 'ぜんぶ すぐに こたえられました' : time;
+    var view = G.resultView(round, data.records);
+    var clean = view !== 'weak';
+    $('r-title').textContent = clean ? (view === 'both' ? 'この回は ' : '') + 'ぜんぶ すぐに こたえられました' : time;
     $('r-title').classList.toggle('is-text', clean);
     $('r-time').textContent = time;
     $('r-time').hidden = !clean;
@@ -277,11 +279,10 @@
     fillKeys('r-slow', round.slow);
     $('r-weak').hidden = !round.missed.length;
     printSeed = newSeed();
-    // にがてが在れば頭はプリント、0 なら頭は結果（企画書 33 の 11.4）
-    var weak = G.weakKeys(data.records).length > 0;
-    $('app').insertBefore($('sec-preview'), weak ? $('scr-result') : $('sec-map'));
+    // プリントの場所: この回のにがてが在れば頭、前からのにがてだけなら結果の次、0 ならボタンの下（企画書 33 の 11.4）
+    $('app').insertBefore($('sec-preview'), $({ weak: 'scr-result', both: 'r-btns', clear: 'sec-map' }[view]));
     show('scr-result');
-    $(weak ? 'print' : 'again').focus({ preventScroll: true });
+    $(view === 'clear' ? 'again' : 'print').focus({ preventScroll: true });
   }
   function fillKeys(id, keys) {
     $(id + '-box').hidden = !keys.length;

@@ -69,7 +69,7 @@
 :where(html[data-skin="base"]) .ready-bar .timer { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
 :where(html[data-skin="base"]) .ready .question { margin: 0.4rem 0 0.1rem; font-size: clamp(2rem, 11vw, 3.2rem); }
 :where(html[data-skin="base"]) #set-box .menu { border: 0; padding: 0; margin: 0; min-width: 0; }
-:where(html[data-skin="base"]) .card.result h2.result-title.is-text { font-size: 1.3rem; }
+:where(html[data-skin="base"]) .card.result h2.result-title.is-text { font-size: 1.3rem; word-break: keep-all; }
 :where(html[data-skin="base"]) .result-time { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 :where(html[data-skin="base"]) .result h3 { font-size: 0.9rem; margin-top: 0.8rem; }
 :where(html[data-skin="base"]) .timeattack h1 { word-break: keep-all; }

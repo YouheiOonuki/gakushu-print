@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>にがてな九九だけのプリントが出来る九九ゲーム｜学習プリントメーカー</title>
-  <meta name="description" content="ばらばらの九九を 20 問、2〜3 分答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。">
+  <meta name="description" content="段は言えるのに、ばらばらだと止まる九九が分かります。20 問答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/gakushu-print/kuku/">
 
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "にがてな九九プリント・九九ゲーム",
-    "description": "ばらばらの九九を 20 問、2〜3 分答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。",
+    "description": "段は言えるのに、ばらばらだと止まる九九が分かります。20 問答えると、まちがえた九九と時間がかかった九九だけのプリントが出来ます。段を選んだプリントと 81 問ぜんぶのプリントも、答えつきで A4 に印刷できます。",
     "url": "https://yorozu-craft.com/gakushu-print/kuku/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "All",
@@ -123,7 +123,7 @@
       </div>
     </section>
 
-    <!-- プリント（main の直下に置く。印刷の規則が #sec-preview の #sheets だけを紙に出す）。メニューではスタートの下、結果ではいちばん上 -->
+    <!-- プリント（main の直下に置く。印刷の規則が #sec-preview の #sheets だけを紙に出す）。メニューではスタートの下、結果での場所は main.js の finish -->
     <section id="sec-preview" class="card" aria-labelledby="pv-title">
       <h2 id="pv-title"></h2>
       <div class="seg" id="kinds" role="group" aria-label="プリントの種類">
@@ -167,12 +167,12 @@
         <div id="r-miss-box" hidden><h3>まちがえた</h3><ul class="miss-list" id="r-miss"></ul></div>
         <div id="r-slow-box" hidden><h3>おそかった</h3><ul class="miss-list" id="r-slow"></ul></div>
       </div>
-      <div class="btn-col">
-        <button type="button" class="btn btn-big" id="again">もう一度</button>
-        <button type="button" class="btn btn-big btn-sub" id="r-weak" hidden>まちがえた問題だけ</button>
-        <button type="button" class="btn btn-big btn-sub" id="to-menu">メニューへ</button>
-      </div>
     </section>
+    <div class="btn-col" id="r-btns" hidden>
+      <button type="button" class="btn btn-big" id="again">もう一度</button>
+      <button type="button" class="btn btn-big btn-sub" id="r-weak" hidden>まちがえた問題だけ</button>
+      <button type="button" class="btn btn-big btn-sub" id="to-menu">メニューへ</button>
+    </div>
 
     <!-- 九九ごとの今の状態（企画書 33 の 11.6） -->
     <section id="sec-map" class="card" hidden aria-labelledby="map-title">

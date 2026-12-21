@@ -72,6 +72,34 @@ test('にがて: おそかったは、中央値の 2 倍を超え、かつ 3 秒
   assert.deepEqual(G.judgeRound([]), { median: 0, wrongs: [], missed: [], slow: [], events: [] });
 });
 
+test('にがて: 6 秒を超えた九九は、中央値に関わらず「おそかった」。ちょうど 6 秒は入らない', () => {
+  const keys = ['2×1', '3×4', '5×5', '7×8', '9×6'];
+  // どの九九も同じに 8 秒: 中央値の 2 倍の線には 1 つも掛からない
+  const r = G.judgeRound(keys.map((k) => ans(k, 8000)));
+  assert.equal(r.median, 8000);
+  assert.deepEqual(r.slow, keys);
+  assert.deepEqual(r.missed, []);
+  const rec = G.addResult(G.normalizeRecords({}), G.normalizeSettings({}), 40000, r, '2026-12-22').rec;
+  assert.deepEqual(G.weakKeys(rec), keys);
+  assert.equal(G.resultView(r, rec), 'weak');
+  assert.deepEqual(G.judgeRound(keys.map((k) => ans(k, 6000))).slow, []);
+  assert.deepEqual(G.judgeRound([...keys.slice(1).map((k) => ans(k, 6000)), ans('2×1', 6001)]).slow, ['2×1']);
+  assert.deepEqual(G.judgeRound([ans('7×8', 6001)], 5000).slow, ['7×8']);   // まちがえた問題だけの回
+});
+
+test('遊んだ後の形: この回のにがてが在る／全部すぐで前からのにがてが残る／にがて 0', () => {
+  const s = G.normalizeSettings({});
+  const play = (rec, ...a) => { const round = G.judgeRound(a); const next = G.addResult(rec, s, 1000, round, '2026-12-22').rec; return { rec: next, view: G.resultView(round, next) }; };
+  const a = play(G.normalizeRecords({}), ans('7×8', 1000, false), ans('2×1', 1000));
+  assert.equal(a.view, 'weak');
+  const b = play(a.rec, ans('2×1', 1000), ans('2×2', 1000));      // 7×8 は出ていない
+  assert.equal(b.view, 'both');
+  assert.deepEqual(G.weakKeys(b.rec), ['7×8']);
+  const c = play(b.rec, ans('7×8', 1000));                          // 1 回目のすぐ: まだ残る
+  assert.equal(c.view, 'both');
+  assert.equal(play(c.rec, ans('7×8', 1000)).view, 'clear');        // 2 回目のすぐ: 外れる
+});
+
 test('にがて: まちがえた九九は、答えを見たあとの答え直しを数えない。まちがえた問題だけの回は前の中央値で決める', () => {
   const r = G.judgeRound([ans('2×1', 1000), ans('7×8', 5000, false), ans('2×2', 1000), ans('7×8', 9000, false), ans('7×8', 800)]);
   assert.deepEqual(r.wrongs, ['7×8', '7×8']);
@@ -164,11 +192,38 @@ test('前から端末に在る記録: 遊んでいない前の既定だけを今
 });
 
 const itemsOf = (p) => p.wb.pages.flatMap((x) => x.items.map((i) => i.a + '×' + i.b));
-test('プリント: にがてだけは、その九九だけを 1 回ずつ。答えのページつき', () => {
-  const keys = ['7×8', '6×7', '4×8'];
+test('プリント: にがてだけは、4 つ以下なら 10 問になるまでくり返す。同じ九九を続けない', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    for (const keys of [['7×8', '6×7'], ['6×7', '7×6'], ['7×7', '7×8'], ['7×8', '6×7', '4×8'], ['7×8', '6×7', '4×8', '9×9']]) {
+      const list = itemsOf(G.buildPrint({ kind: 'weak', keys }, seed));
+      assert.equal(list.length, 10);
+      list.forEach((k, i) => assert.notEqual(k, list[i - 1], list.join()));
+      const n = keys.map((k) => list.filter((x) => x === k).length);
+      assert.equal(n.reduce((x, y) => x + y), 10);
+      assert.ok(Math.max(...n) - Math.min(...n) <= 1, list.join());
+      const m = keys.length;                                         // 1 巡目と 2 巡目は順番がちがう
+      if (m > 2) assert.notDeepEqual(list.slice(0, m), list.slice(m, m * 2));
+    }
+  }
+});
+
+test('プリント: にがてが 1 つなら掛ける順を入れ替えた九九と交互、7×7 はそのまま。5 つからは 1 回ずつ', () => {
+  const list = (keys) => itemsOf(G.buildPrint({ kind: 'weak', keys }, 5));
+  assert.deepEqual(list(['7×8']), [1, 2, 3, 4, 5].flatMap(() => ['7×8', '8×7']));
+  assert.deepEqual(list(['7×7']), Array(10).fill('7×7'));
+  const five = ['7×8', '6×7', '4×8', '9×9', '3×7'];
+  assert.deepEqual(list(five).sort(), [...five].sort());
+  for (const keys of [['7×8'], ['7×7'], ['7×8', '6×7'], five.slice(0, 4), five]) {
+    const p = G.buildPrint({ kind: 'weak', keys }, 5), r = S.render(p.wb, p.state);
+    assert.deepEqual([r.questions, r.answers], [1, 1]);
+  }
+});
+
+test('プリント: にがてだけ 5 つは、その九九だけを 1 回ずつ。答えのページつき', () => {
+  const keys = ['7×8', '6×7', '4×8', '9×9', '3×7'];
   const p = G.buildPrint({ kind: 'weak', keys }, 123);
   assert.deepEqual(itemsOf(p).sort(), [...keys].sort());
-  assert.deepEqual(keys, ['7×8', '6×7', '4×8']);
+  assert.deepEqual(keys, ['7×8', '6×7', '4×8', '9×9', '3×7']);
   const r = S.render(p.wb, p.state);
   assert.equal(r.questions, 1);
   assert.equal(r.answers, 1);

@@ -15,7 +15,11 @@
   // にがての決め方（yorozu-plans 企画書 33 の 11.3）
   var SLOW_TIMES = 2;                // おそかった: その回の中央値の何倍を超えたら
   var SLOW_MS = 3000;                // おそかった: かつ、この時間を超えたら
+  var SLOW_MAX_MS = 6000;            // おそかった: 中央値に関わらず、この時間を超えたら
   var CLEAR_STREAK = 2;              // にがてから外れる: 続けて何回すぐに答えたら
+  // にがてだけのプリント（企画書 33 の 11.5）: この数以下なら、くり返して REPEAT_TO 問にする
+  var REPEAT_MAX = 4;
+  var REPEAT_TO = 10;
   // 記録が無いときに見せるプリントの見本
   var SAMPLE = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4'];
 
@@ -182,7 +186,7 @@
       });
     });
     var med = base || median(first.map(function (e) { return e.ms; }));
-    first.forEach(function (e) { if (e.ms > med * SLOW_TIMES && e.ms > SLOW_MS) e.s = 's'; });
+    first.forEach(function (e) { if ((e.ms > med * SLOW_TIMES && e.ms > SLOW_MS) || e.ms > SLOW_MAX_MS) e.s = 's'; });
     var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
     return {
       median: med, wrongs: wrongs, missed: uniq(wrongs),
@@ -231,26 +235,58 @@
     return Object.keys(rec.state).filter(function (k) { return rec.state[k].s !== 'q'; }).sort();
   }
 
+  /**
+   * 遊んだ後の画面の形（企画書 33 の 11.4）
+   * @returns {'weak'|'both'|'clear'} weak: 頭はプリント／both: この回は全部すぐで、前からのにがてが残る（結果の次にプリント）／clear: にがて 0
+   */
+  function resultView(round, rec) {
+    if (round.missed.length || round.slow.length) return 'weak';
+    return weakKeys(rec).length ? 'both' : 'clear';
+  }
+
   /** 秒の表示（12.3） */
   function secText(ms) { return (Math.floor(ms / 100) / 10).toFixed(1); }
 
   /**
+   * にがてだけのプリントの並び。REPEAT_MAX より多ければ 1 回ずつ。以下なら、同じ九九を続けずに順番を変えながら REPEAT_TO 問までくり返す
+   * 1 つだけのときは、掛ける順を入れ替えた九九と交互（7×7 は入れ替えても同じなので、そのままくり返す）
+   */
+  function weakList(keys, rng) {
+    if (!keys.length || keys.length > REPEAT_MAX) return rng.shuffle(keys);
+    var out = [];
+    if (keys.length === 1) {
+      var k = keys[0], turned = k[2] + '×' + k[0];
+      while (out.length < REPEAT_TO) out.push(out.length % 2 ? turned : k);
+      return out;
+    }
+    var prev = '', round;
+    while (out.length < REPEAT_TO) {
+      do round = rng.shuffle(keys);
+      while (round[0] === out[out.length - 1] || (keys.length > 2 && round.join() === prev));
+      prev = round.join();
+      out = out.concat(round);
+    }
+    return out.slice(0, REPEAT_TO);
+  }
+
+  /**
    * プリント 1 部の中身（学習プリントの九九と同じ作り。calc.js の buildWorkbook → sheets.js の render）
-   * @param {object} o kind: weak（keys の九九だけ）／dan（dans の段。order は seq か random）／all（81 問）
+   * @param {object} o kind: weak（keys の九九だけ。並びは weakList）／dan（dans の段。order は seq か random）／all（81 問）
    * @param {number} seed
    * @returns {{wb: object, state: object}} そのまま Sheets.render に渡す
    */
   function buildPrint(o, seed) {
     var dans = o.kind === 'dan' ? uniqSorted(o.dans) : ALL_DANS;
     var seq = o.kind === 'dan' && o.order === 'seq';
-    var keys = o.kind === 'weak' ? o.keys : [];
+    var rng = Calc.makeRng(seed, 909);
+    var keys = o.kind === 'weak' ? weakList(o.keys, rng) : [];
     if (o.kind !== 'weak') dans.forEach(function (d) { for (var i = 1; i <= 9; i++) keys.push(d + '×' + i); });
     var n = keys.length;
     // 1 枚の問題数は、紙の少ないほう（同じ枚数なら字の大きいほう）
     var count = Math.ceil(n / 20) <= Math.ceil(n / 30) ? 20 : 30;
     var state = Calc.normalizeState({ type: 'kuku', seed: seed >>> 0, kuku: {
       dans: dans, order: seq ? 'seq' : 'random', count: count, customMode: 'only',
-      custom: seq ? '' : Calc.makeRng(seed, 909).shuffle(keys).join('\n'),
+      custom: seq ? '' : (o.kind === 'weak' ? keys : rng.shuffle(keys)).join('\n'),
     } });
     if (o.kind === 'weak') state.kuku.sub = 'にがてな 九九';
     var wb = Calc.buildWorkbook(state, {});
@@ -262,7 +298,7 @@
     COUNTS: COUNTS, SAMPLE: SAMPLE, normalizeSettings: normalizeSettings, products: products, pairsOf: pairsOf, totalOf: totalOf,
     makeQuestions: makeQuestions, needDigits: needDigits, judge: judge, missKey: missKey, bestKey: bestKey,
     normalizeRecords: normalizeRecords, loadData: loadData, judgeRound: judgeRound, applyEvents: applyEvents,
-    addResult: addResult, weakKeys: weakKeys, secText: secText, buildPrint: buildPrint,
+    addResult: addResult, weakKeys: weakKeys, resultView: resultView, secText: secText, buildPrint: buildPrint,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KukuGame = api;
