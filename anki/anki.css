@@ -9,6 +9,7 @@
 .ak-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--sp-2); margin-top: var(--sp-1); }
 .ak-add input { min-width: 0; min-height: 44px; }
 .ak-shape { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-2); }
+.ak-pick { margin-bottom: var(--sp-2); }
 .ak-redopt { min-height: var(--tap); display: inline-flex; align-items: center; gap: var(--sp-2); }
 .ak-empty { color: var(--muted); text-align: center; padding: var(--sp-8) 0; }
 #sec-preview { margin-top: 0; }

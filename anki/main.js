@@ -17,6 +17,7 @@
   }
   var state = A.normalize(load());
   var parsed = A.viewCards(state.text);   // example: 入力欄が空で、例を見本に出しているか
+  var laterCards = [], pick = 'all';      // さいごにめくり終わった時の「まだ」のカードと、印刷するのは全部か「まだ」だけか（保存しない）
 
   // --- 画面 ⇄ 設定 ---
   function radio(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
@@ -62,8 +63,14 @@
   function render() {
     parsed = A.viewCards(state.text);
     report();
-    var n = parsed.cards.length;
-    var r = A.render(parsed.cards, state, C.CREDIT);
+    var sel = A.printCards(parsed.cards, laterCards, pick);
+    pick = sel.pick;
+    $('pick-box').hidden = sel.later === 0;
+    $('pick-all').textContent = 'ぜんぶ ' + parsed.cards.length + ' 枚';
+    $('pick-later').textContent = '「まだ」の ' + sel.later + ' 枚';
+    setRadio('pick', pick);
+    var n = sel.cards.length;
+    var r = A.render(sel.cards, state, C.CREDIT);
     $('sheets').innerHTML = n ? r.html : '<p class="ak-empty">カードを入れると、ここに印刷の見本が出ます。</p>';
     $('sheets').classList.toggle('is-example', parsed.example);
     var L = A.LAYOUTS[state.layout];
@@ -99,6 +106,9 @@
   }
   ['layout', 'sides', 'binding'].forEach(function (n) {
     document.querySelectorAll('input[name="' + n + '"]').forEach(function (r) { r.addEventListener('change', changed); });
+  });
+  document.querySelectorAll('input[name="pick"]').forEach(function (r) {
+    r.addEventListener('change', function () { pick = radio('pick'); render(); });
   });
   ['red', 'cut', 'num', 'credit'].forEach(function (id) { $(id).addEventListener('change', changed); });
   ['cards', 'title'].forEach(function (id) { $(id).addEventListener('input', changed); });
@@ -200,9 +210,13 @@
     if (ok) known++; else later.push(deck[pos]);
     pos++;
     if (pos < deck.length) { showCard(); return; }
+    laterCards = later.map(function (i) { return parsed.cards[i]; });
+    pick = 'all';
+    render();
     showScreen('scr-done');
     $('done-sub').textContent = (parsed.example ? '例・' : '') + 'おぼえた ' + known + ' 枚・まだ ' + later.length + ' 枚';
     $('done-again').hidden = later.length === 0;
+    $('done-print').hidden = later.length === 0;
   }
   $('know').addEventListener('click', function () { next(true); });
   $('again').addEventListener('click', function () { next(false); });
@@ -232,6 +246,12 @@
     var l = later.slice();
     if (state.order === 'random') l = A.playOrder(l.length, 'random', rnd).map(function (k) { return later[k]; });
     startPlay(l);
+  });
+  $('done-print').addEventListener('click', function () {
+    pick = 'later';
+    showScreen(null);
+    $('sec-preview').scrollIntoView();
+    $('print').click();
   });
   $('done-all').addEventListener('click', function () { startPlay(allIndexes()); });
   $('done-back').addEventListener('click', function () { showScreen(null); });
