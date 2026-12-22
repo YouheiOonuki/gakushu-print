@@ -123,6 +123,28 @@
     return Object.assign(parseCards(example ? EXAMPLE : text), { example: example });
   }
 
+  /**
+   * 印刷するカードを選ぶ。「まだ」は表と裏の字で今のカードと突き合わせる（めくった後にカードを足す・消す・並べかえても、ちがうカードを指さない）
+   * 並びは入れた順。no は全部のカードの中での番号で、「まだ」だけの紙でも同じ番号になる
+   * @param {{f: string, b: string}[]} cards いまのカード全部
+   * @param {{f: string, b: string}[]} later めくって「まだ」にしたカード
+   * @param {string} pick 'later' なら「まだ」だけ、ほかは全部
+   * @returns {{cards: {f: string, b: string, no: number}[], pick: 'all'|'later', later: number}} later は今も残っている「まだ」の枚数。0 なら pick は 'all'
+   */
+  function printCards(cards, later, pick) {
+    var rest = later.map(cardKey);
+    var all = cards.map(function (c, i) { return Object.assign({}, c, { no: i + 1 }); });
+    var picked = all.filter(function (c) {
+      var k = rest.indexOf(cardKey(c));
+      if (k < 0) return false;
+      rest.splice(k, 1);
+      return true;
+    });
+    var on = pick === 'later' && picked.length > 0;
+    return { cards: on ? picked : all, pick: on ? 'later' : 'all', later: picked.length };
+  }
+  function cardKey(c) { return JSON.stringify([c.f, c.b]); }
+
   // ---------------------------------------------------------------
   // 設定
   // ---------------------------------------------------------------
@@ -244,7 +266,7 @@
   }
 
   /**
-   * @param {{f: string, b: string}[]} cards
+   * @param {{f: string, b: string, no?: number}[]} cards no: 角に入れる番号（無ければ並びの順）
    * @param {object} o normalize 済みの設定
    * @returns {{html: string, pages: number, sheets: number}}
    */
@@ -257,7 +279,7 @@
       p.slots.forEach(function (sl) {
         var card = cards[sl.i], iw = sl.w - L.pad * 2, ih = sl.h - L.pad * 2;
         h += '<div class="ak-card" data-i="' + sl.i + '" style="left:' + mm(sl.x) + ';top:' + mm(sl.y) + ';width:' + mm(sl.w) + ';height:' + mm(sl.h) + ';padding:' + mm(L.pad) + '">';
-        if (o.num) h += '<span class="ak-no">' + (sl.i + 1) + '</span>';
+        if (o.num) h += '<span class="ak-no">' + (card.no || sl.i + 1) + '</span>';
         if (p.side === 'r') {
           var half = (ih - 2) / 2;
           h += '<div class="ak-red-wrap">' +
@@ -291,7 +313,7 @@
 
   var api = {
     LAYOUTS: LAYOUTS, PAPER: PAPER, RED: RED, MAX_CARDS: MAX_CARDS, MAX_SIDE: MAX_SIDE, MAX_TEXT: MAX_TEXT,
-    splitRows: splitRows, detectDelim: detectDelim, parseCards: parseCards, toCsv: toCsv, lineOf: lineOf, EXAMPLE: EXAMPLE, viewCards: viewCards,
+    splitRows: splitRows, detectDelim: detectDelim, parseCards: parseCards, toCsv: toCsv, lineOf: lineOf, EXAMPLE: EXAMPLE, viewCards: viewCards, printCards: printCards,
     defaults: defaults, normalize: normalize,
     layoutPages: layoutPages, backSlot: backSlot, flipPoint: flipPoint, fitSize: fitSize, units: units,
     render: render, playOrder: playOrder, esc: esc,

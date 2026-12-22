@@ -81,6 +81,13 @@
     <!-- 2. 印刷の形と、印刷ボタン・見本 -->
     <section class="card" id="sec-preview" aria-labelledby="h-preview">
       <h2 id="h-preview" class="visually-hidden">印刷と見本</h2>
+      <fieldset class="field ak-pick" id="pick-box" hidden>
+        <legend class="visually-hidden">印刷するカード</legend>
+        <div class="seg">
+          <label><input type="radio" name="pick" value="all" checked> <span id="pick-all"></span></label>
+          <label><input type="radio" name="pick" value="later"> <span id="pick-later"></span></label>
+        </div>
+      </fieldset>
       <fieldset class="field ak-shape">
         <legend class="visually-hidden">印刷の形</legend>
         <div class="seg">
@@ -173,7 +180,8 @@
         <p id="done-sub" class="small"></p>
       </div>
       <div class="btn-col">
-        <button type="button" class="btn btn-primary btn-big" id="done-again">「まだ」のカードだけ もう一度</button>
+        <button type="button" class="btn btn-primary btn-big" id="done-again">「まだ」だけ もう一度</button>
+        <button type="button" class="btn btn-big" id="done-print">「まだ」だけ 印刷する</button>
         <button type="button" class="btn btn-big" id="done-all">ぜんぶ もう一度</button>
         <button type="button" class="btn btn-big" id="done-back">カードの入力にもどる</button>
       </div>

@@ -188,6 +188,54 @@ test('例: 本人のカードがあれば出ない。既定の設定にも入ら
   assert.equal(A.normalize(null).text, '');
 });
 
+// 「まだ」のカードだけを印刷（Q-2363）
+const FOUR = A.parseCards('壇ノ浦の戦い,1185\n承久の乱,1221\n文永の役,1274\n弘安の役,1281').cards;
+const fb = (cs) => cs.map((c) => [c.f, c.b]);
+
+test('「まだ」だけ: 4 枚のうち 1 枚。番号は全部の時と同じで、全部に戻すと 4 枚', () => {
+  const s = A.printCards(FOUR, [FOUR[2]], 'later');
+  assert.equal(s.pick, 'later'); assert.equal(s.later, 1);
+  assert.deepEqual(fb(s.cards), [['文永の役', '1274']]);
+  for (const [o, faces] of [[{}, 2], [{ layout: 'a4half' }, 2], [{ sides: 'front' }, 1], [{ red: true }, 1]]) {
+    const r = A.render(s.cards, A.normalize(o), '');
+    assert.equal(r.sheets, 1);
+    assert.equal((r.html.match(/class="ak-card"/g) || []).length, faces);
+    assert.deepEqual([...r.html.matchAll(/class="ak-no">(\d+)</g)].map((m) => m[1]), Array(faces).fill('3'));
+  }
+  const all = A.printCards(FOUR, [FOUR[2]], 'all');
+  assert.equal(all.pick, 'all'); assert.equal(all.later, 1);
+  assert.deepEqual(A.render(all.cards, A.normalize({}), 'c'), A.render(FOUR, A.normalize({}), 'c'));
+});
+
+test('「まだ」が 0 枚: 選んでも全部になり、選ぶ所を出さない数（0）が返る', () => {
+  for (const pick of ['all', 'later']) {
+    const s = A.printCards(FOUR, [], pick);
+    assert.equal(s.pick, 'all'); assert.equal(s.later, 0);
+    assert.deepEqual(fb(s.cards), fb(FOUR));
+  }
+  assert.deepEqual(A.printCards([], [], 'later'), { cards: [], pick: 'all', later: 0 });
+});
+
+test('全部が「まだ」: ばらばらにめくっても入れた順で、全部の紙と同じ', () => {
+  const s = A.printCards(FOUR, [FOUR[3], FOUR[0], FOUR[2], FOUR[1]], 'later');
+  assert.equal(s.pick, 'later'); assert.equal(s.later, 4);
+  assert.deepEqual(A.render(s.cards, A.normalize({}), 'c'), A.render(FOUR, A.normalize({}), 'c'));
+});
+
+test('「まだ」の後にカードを変えても、ちがうカードを指さない', () => {
+  const later = [FOUR[1]];
+  const moved = A.parseCards('大化の改新,645\n弘安の役,1281\n承久の乱,1221').cards;
+  const s = A.printCards(moved, later, 'later');
+  assert.deepEqual(s.cards.map((c) => [c.f, c.no]), [['承久の乱', 3]]);
+  // 「まだ」のカードが消えたら全部に戻る
+  const gone = A.printCards(A.parseCards('大化の改新,645').cards, later, 'later');
+  assert.equal(gone.pick, 'all'); assert.equal(gone.later, 0); assert.equal(gone.cards.length, 1);
+  // 同じ字のカードが 2 枚あり、「まだ」が 1 枚なら 1 枚だけ
+  const twin = A.parseCards('a,b\na,b').cards;
+  assert.equal(A.printCards(twin, [twin[1]], 'later').later, 1);
+  assert.equal(A.printCards(twin, twin, 'later').later, 2);
+});
+
 // めくる画面は AdSense は meta だけ（script なし）、外部リンクなし（REVIEW C7 R7）
 const fs = require('node:fs');
 const path = require('node:path');
