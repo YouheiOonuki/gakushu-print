@@ -54,19 +54,28 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>おでかけ冊子の作り方</h1>
-    <p class="subtitle">使い方・プリンターの設定・折り方・よくある質問</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
+    <h1>おでかけ冊子の作り方</h1>
     <p class="card">おでかけ冊子は、迷路・点つなぎ・見つけたらビンゴ・ことばさがしなどを入れた冊子です。A5 の冊子は、A4 の紙をよこにして両面に 2 ページずつ印刷します。プリンターの設定は、両面印刷・短辺とじ・用紙 A4・拡大縮小なし（100%）です。両面印刷ができないときは、A4 1 枚の片面に 8 ページを並べる「ミニブック」か、「切ってとじる」を選びます。</p>
 
-    <p class="card center"><a href="./">▶ おでかけ冊子を作る</a></p>
+    <p class="card"><a href="./">おでかけ冊子を作る</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#printer">プリンターの設定</a>・<a href="#fold">折り方</a>・<a href="#faq">よくある質問</a></p>
 
     <article class="card content" id="howto">
       <h2>おでかけ冊子の使い方</h2>
@@ -81,7 +90,7 @@
       <details>
         <summary>年齢ごとのむずかしさ（A5 の冊子）</summary>
         <table>
-          <thead><tr><th></th><th>4〜6さい</th><th>小学1〜2年</th><th>小学3年〜</th></tr></thead>
+          <thead><tr><th></th><th>4〜6さい</th><th>小学1〜<span class="v3-nb">2年</span></th><th>小学<span class="v3-nb">3年</span>〜</th></tr></thead>
           <tbody>
             <tr><th>迷路</th><td>6×8</td><td>9×12</td><td>13×17</td></tr>
             <tr><th>点つなぎ</th><td>12〜20 点</td><td>24 点</td><td>40 点</td></tr>
@@ -157,7 +166,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -171,6 +180,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
