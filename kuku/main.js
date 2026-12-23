@@ -321,7 +321,7 @@
       $('rec-msg').textContent = 'ファイルから読み込みました。';
     }, function () { $('rec-msg').textContent = 'ファイルを読み取れませんでした。'; });
   });
-  // 記録を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 記録を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   writeMenu();
   show('scr-menu');

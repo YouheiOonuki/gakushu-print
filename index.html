@@ -87,7 +87,7 @@
 
     <!-- 2. 印刷ボタンと見本（種類のすぐ下。Q-337） -->
     <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷の見本</h2>
+      <h2 id="h-preview" class="visually-hidden">印刷プレビュー</h2>
       <div class="btn-row print-row" id="print-row">
         <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
         <button type="button" id="reseed" class="btn">べつの問題にする</button>
@@ -151,7 +151,7 @@
           </div>
         </details>
         <details class="field custom">
-          <summary>入れたい問題を足す（任意）</summary>
+          <summary>入れたい問題を追加（任意）</summary>
           <p class="hint">1 行に 1 問（例: 7+8、15-9）。宿題でまちがえた問題などを入れると、作った問題といっしょにまぜて出します。答えは自動で計算します。</p>
           <label for="arith-custom" class="visually-hidden">入れたい問題</label>
           <textarea id="arith-custom" data-k="arith.custom" rows="4" placeholder="7+8&#10;15-9"></textarea>
@@ -200,7 +200,7 @@
           </div>
         </div>
         <details class="field custom">
-          <summary>入れたい問題を足す（任意）</summary>
+          <summary>入れたい問題を追加（任意）</summary>
           <p class="hint">1 行に 1 問（例: 6×7、8x9）。苦手な九九をまぜられます。</p>
           <label for="kuku-custom" class="visually-hidden">入れたい問題</label>
           <textarea id="kuku-custom" data-k="kuku.custom" rows="4" placeholder="6×7&#10;8×9"></textarea>
@@ -279,7 +279,7 @@
           <label class="inline field"><input type="checkbox" data-k="clock.guide" data-t="bool" checked> 時計の外側に分の数字（5・10・…）を入れる</label>
         </details>
         <details class="field custom">
-          <summary>入れたい時刻を足す（任意）</summary>
+          <summary>入れたい時刻を追加（任意）</summary>
           <p class="hint">1 行に 1 つ（例: 7:30、7時30分、8じはん）。起きる時刻や家を出る時刻など、毎日の時刻を入れると身近になります。</p>
           <label for="clock-custom" class="visually-hidden">入れたい時刻</label>
           <textarea id="clock-custom" data-k="clock.custom" rows="3" placeholder="7:00&#10;7:30"></textarea>
@@ -496,7 +496,7 @@
       <div class="btn-row">
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_settings gakushu-print_presets">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="gakushu-print_settings gakushu-print_presets">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>
@@ -505,13 +505,13 @@
 
     <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
     <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・できること・注意）</summary>
+      <summary>使い方・できること・注意</summary>
       <h3>学習プリントでわかること</h3>
       <p>家で印刷して使う小学生向けのプリントを、その場で作ります。たし算・ひき算、九九、百ます計算、時計の読み方、ひらがな・カタカナ、漢字練習、迷路、ローマ字の 8 種類です。印刷するか PDF に保存して使います。</p>
       <h3>使い方の要点</h3>
       <ul>
         <li>「プリントの種類」を選び、「内容」でむずかしさ・問題の数・枚数を選びます。名前を入れると、うすい字で入ってなぞれます。</li>
-        <li>「印刷の見本」を確かめて印刷します。「べつの問題にする」を押すたびに新しい問題になります。</li>
+        <li>「印刷プレビュー」を確かめて印刷します。「べつの問題にする」を押すたびに新しい問題になります。</li>
         <li>練習したい字や問題は自分で入れられます。子どもごと・学年ごとの設定は「よく使う設定」に名前をつけて保存できます。</li>
       </ul>
       <h3>できること</h3>

@@ -66,9 +66,9 @@
     <div id="shared-banner" class="notice" role="status" hidden></div>
     <p id="load-msg" class="notice" role="status" hidden></p>
 
-    <!-- 1. 暗号の しかた -->
+    <!-- 1. 暗号の 種類 -->
     <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">暗号の しかた</h2>
+      <h2 id="h-type">暗号の 種類</h2>
       <div class="types six">
         <label class="tile"><input type="radio" name="method" value="shift" checked><span class="t-ico" aria-hidden="true">+3</span><span class="t-name">ずらし</span><span class="t-sub">あいうえお順に ずらす</span></label>
         <label class="tile"><input type="radio" name="method" value="subst"><span class="t-ico" aria-hidden="true">⇄</span><span class="t-name">いれかえ表</span><span class="t-sub">字を べつの字に</span></label>
@@ -102,7 +102,7 @@
 
     <!-- 3. 印刷ボタンと見本 -->
     <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷と見本</h2>
+      <h2 id="h-preview" class="visually-hidden">印刷とプレビュー</h2>
       <div class="btn-row print-row" id="print-row">
         <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
         <button type="button" id="reseed" class="btn">べつの暗号にする</button>
@@ -110,7 +110,7 @@
       <p class="cipher-line" id="cipher-line" aria-live="polite"></p>
       <div id="pv-notes" class="warn-box" role="status" hidden></div>
       <p class="small" id="pv-info"></p>
-      <div id="sheets" class="sheets" aria-label="印刷の見本"></div>
+      <div id="sheets" class="sheets" aria-label="印刷プレビュー"></div>
     </section>
 
     <!-- 4. くわしい設定 -->
@@ -165,7 +165,7 @@
       <div class="btn-row">
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_angou">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="gakushu-print_angou">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>
@@ -174,19 +174,19 @@
 
     <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-004） -->
     <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・しくみ・注意）</summary>
+      <summary>使い方・しくみ・注意</summary>
       <h3>暗号づくりでわかること</h3>
       <p>文を 6 つの暗号（「ずらし」「いれかえ表」「え・きごう」「ばんごう」「たぬき」「さかさ」）のどれかに直して、暗号文と解読シートを A4 で印刷できます。</p>
       <h3>使い方の要点</h3>
       <ul>
-      <li>暗号のしかたを選びます。</li>
+      <li>暗号の種類を選びます。</li>
       <li>文を入れます（ひらがな・カタカナ・英字）。</li>
       <li>「印刷する・PDF に保存」を押し、暗号文を渡して、解読シートでといてもらいます。</li>
       </ul>
       <h3>しくみ</h3>
       <p>紙は A4 たてで、暗号文・解読シート・答え（大人用）の順です。どれを印刷するかは「くわしい設定」で選びます。「ずらし」は、あいうえお順に決まった数ずらす暗号で、ん の次は あ です。解読シートは切って重ねる円盤になります。「ばんごう」は あ＝1 から ん＝46、A＝47 から Z＝72 です。濁点・半濁点・小さい字は、もとの字からはずして、そのままつけます。</p>
       <h3>注意</h3>
-      <p>遊び用の暗号です。大事な情報を守る用途には使えません。漢字はひらがなにしてください。入力内容はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには、暗号のしかたと かぎ だけが入ります。文はチェックしたときだけ入り、受け取った人は読めます。</p>
+      <p>遊び用の暗号です。大事な情報を守る用途には使えません。漢字はひらがなにしてください。入力内容はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには、暗号の種類と かぎ だけが入ります。文はチェックしたときだけ入り、受け取った人は読めます。</p>
       <p>円盤の作り方と暗号のきまりは<a href="./guide.html">暗号づくりの使い方</a>に。</p>
     </details>
     <!-- /about-tool -->

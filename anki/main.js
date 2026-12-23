@@ -71,7 +71,7 @@
     setRadio('pick', pick);
     var n = sel.cards.length;
     var r = A.render(sel.cards, state, C.CREDIT);
-    $('sheets').innerHTML = n ? r.html : '<p class="ak-empty">カードを入れると、ここに印刷の見本が出ます。</p>';
+    $('sheets').innerHTML = n ? r.html : '<p class="ak-empty">カードを入れると、ここに印刷プレビューが出ます。</p>';
     $('sheets').classList.toggle('is-example', parsed.example);
     var L = A.LAYOUTS[state.layout];
     $('pv-info').textContent = n
@@ -114,7 +114,7 @@
   ['cards', 'title'].forEach(function (id) { $(id).addEventListener('input', changed); });
   addEventListener('pagehide', function () { clearTimeout(saveTimer); save(); });
 
-  // 1 枚ずつ足す
+  // 1 枚ずつ追加
   function addOne() {
     var f = $('add-f').value.trim(), b = $('add-b').value.trim();
     if (!f && !b) { $('add-f').focus(); return; }
