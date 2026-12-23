@@ -83,20 +83,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>学習プリントの作り方と使い方（印刷のコツ・学年の目安）</h1>
-    <p class="subtitle">作り方・印刷のコツ・学年の目安・よくある質問・ご利用上の注意</p>
-    <p class="lang-switch"><a href="./en/guide.html" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
+    <h1>学習プリントの作り方と使い方（印刷のコツ・学年の目安）</h1>
     <p class="card">たし算・ひき算、九九、百ます計算、時計の読み方、ひらがな・カタカナ、漢字練習、迷路、ローマ字の 8 種類のプリントを作って、A4 縦で印刷できます。「プリントの種類」を選び、「内容」でむずかしさ・問題の数・枚数を選んで、「印刷する・PDF に保存」を押します。</p>
 
-    <p class="card center"><a href="./">▶ 学習プリントメーカーを使う</a></p>
+    <p class="card"><a href="./">学習プリントメーカーを使う</a></p>
+    <p class="subtitle"><a href="#howto">作り方</a>・<a href="#print">印刷のコツ</a>・<a href="#grade">学年の目安</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -138,9 +147,9 @@
             <tr><td>百ます計算</td><td>たし算・ひき算・かけ算、百ます／25 ます、左利き用。正解の数とタイムの欄</td><td>あり</td></tr>
             <tr><td>時計の読み方</td><td>何時／何時半／5 分きざみ／1 分きざみ。時計を読む・針をかく。分の数字の補助</td><td>あり</td></tr>
             <tr><td>ひらがな・カタカナ</td><td>行（清音・濁音・半濁音・小さい字）か、自分で入れた言葉。ますの大きさ 3 段階</td><td>なし</td></tr>
-            <tr><td>漢字練習</td><td>1〜6 年生、表の順・ばらばら・字をえらぶ。ますの大きさ 3 段階</td><td>なし</td></tr>
+            <tr><td>漢字練習</td><td>1〜<span class="v3-nb">6 年</span>生、表の順・ばらばら・字をえらぶ。ますの大きさ 3 段階</td><td>なし</td></tr>
             <tr><td>迷路</td><td>かんたん・ふつう・むずかしい。必ず解ける</td><td>あり（道を線で）</td></tr>
-            <tr><td>ローマ字</td><td>1〜6 年生の漢字の言葉（1 枚 10 語、英語の 4 本線）かローマ字の表。ヘボン式（令和7年の告示）か訓令式（昭和29年の告示の第1表）。なぞる・自分で書く</td><td>「自分で書く」だけあり</td></tr>
+            <tr><td>ローマ字</td><td>1〜<span class="v3-nb">6 年</span>生の漢字の言葉（1 枚 10 語、英語の 4 本線）かローマ字の表。ヘボン式（令和<span class="v3-nb">7年</span>の告示）か訓令式（昭和<span class="v3-nb">29年</span>の告示の第1表）。なぞる・自分で書く</td><td>「自分で書く」だけあり</td></tr>
           </table>
         </div>
         <p>計算・九九・百ます・時計・迷路は、問題のあとに答えのページが付きます。「問題だけ」「答えだけ」も選べます。なぞり書きと漢字練習には答えのページはありません。</p>
@@ -180,10 +189,10 @@
           <table>
             <tr><th>学年</th><th>おすすめのプリント</th></tr>
             <tr><td>年中〜年長</td><td>ひらがな（ます 大、名前から）、迷路 かんたん、時計 何時</td></tr>
-            <tr><td>1 年生</td><td>たし算・ひき算の 1けた、10いくつ と 1けた（くり上がり・くり下がりは後半）、時計 何時・何時半〜何分、カタカナ、漢字 1 年生</td></tr>
-            <tr><td>2 年生</td><td>2けたの筆算（くり上がり・くり下がり）、九九、百ます（たし算・ひき算）、時計 1 分きざみ、漢字 2 年生</td></tr>
-            <tr><td>3 年生</td><td>3けたの筆算、百ます（かけ算）、漢字 3 年生、ローマ字、迷路 むずかしい</td></tr>
-            <tr><td>4〜6 年生</td><td>漢字 4〜6 年生（4 年生で都道府県名に使う字を習います）、計算の復習に百ます</td></tr>
+            <tr><td><span class="v3-nb">1 年</span>生</td><td>たし算・ひき算の 1けた、10いくつ と 1けた（くり上がり・くり下がりは後半）、時計 何時・何時半〜何分、カタカナ、漢字 <span class="v3-nb">1 年</span>生</td></tr>
+            <tr><td><span class="v3-nb">2 年</span>生</td><td>2けたの筆算（くり上がり・くり下がり）、九九、百ます（たし算・ひき算）、時計 1 分きざみ、漢字 <span class="v3-nb">2 年</span>生</td></tr>
+            <tr><td><span class="v3-nb">3 年</span>生</td><td>3けたの筆算、百ます（かけ算）、漢字 <span class="v3-nb">3 年</span>生、ローマ字、迷路 むずかしい</td></tr>
+            <tr><td>4〜<span class="v3-nb">6 年</span>生</td><td>漢字 4〜<span class="v3-nb">6 年</span>生（<span class="v3-nb">4 年</span>生で都道府県名に使う字を習います）、計算の復習に百ます</td></tr>
           </table>
         </div>
         <p>都道府県の名前は、地図で覚えるなら <a href="../todofuken-quiz/">こども都道府県クイズ</a>（同じサイトの無料のゲーム）もどうぞ。</p>
@@ -258,7 +267,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -271,6 +280,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
