@@ -94,7 +94,7 @@
       cards.push({ f: f, b: b, line: i + 1 });
     });
     if (extra) notes.push('3 列目から後は使いません（' + extra + ' 行）。');
-    if (long) notes.push(MAX_SIDE + ' 字をこえた面は、' + MAX_SIDE + ' 字までにしました（' + long + ' 枚）。');
+    if (long) notes.push(MAX_SIDE + ' 字をこえたカードの片面は、' + MAX_SIDE + ' 字までにしました（' + long + ' 枚）。');
     if (emptyBack) notes.push('裏が空のカードがあります（' + emptyBack + ' 枚）。区切りはカンマ（,）かタブです。');
     if (over) notes.push('カードは ' + MAX_CARDS + ' 枚までです（' + over + ' 枚は使いません）。');
     return { cards: cards, notes: notes, delim: delim };
@@ -106,7 +106,7 @@
     return ['表,裏'].concat(cards.map(function (c) { return q(c.f) + ',' + q(c.b); })).join('\r\n') + '\r\n';
   }
 
-  /** 1 行を入力欄の形にする（「1 枚ずつ足す」）。区切りはいまの入力欄に合わせる */
+  /** 1 行を入力欄の形にする（「1 枚ずつ追加」）。区切りはいまの入力欄に合わせる */
   function lineOf(f, b, delim) {
     var q = function (s) {
       s = String(s).trim();

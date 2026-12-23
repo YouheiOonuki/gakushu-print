@@ -123,7 +123,7 @@ test('CSV の書き出し → 読み込みで同じカード', () => {
   const cards = [{ f: 'a, b', b: 'x"y' }, { f: '改行\nあり', b: 'ふつう' }, { f: 'apple', b: 'りんご' }];
   const back = A.parseCards(A.toCsv(cards)).cards.map((c) => ({ f: c.f, b: c.b }));
   assert.deepEqual(back, cards);
-  // 1 枚ずつ足す行も、同じ区切りで読める
+  // 1 枚ずつ追加行も、同じ区切りで読める
   const t = [A.lineOf('a,b', 'c', ','), A.lineOf('d"e', 'f', ',')].join('\n');
   assert.deepEqual(A.parseCards(t).cards.map((c) => [c.f, c.b]), [['a,b', 'c'], ['d"e', 'f']]);
   const tt = [A.lineOf('1,000', '千', '\t'), A.lineOf('x', 'y', '\t')].join('\n');

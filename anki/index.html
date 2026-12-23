@@ -68,19 +68,19 @@
       <legend>カード（1 行に 1 枚「表,裏」）</legend>
       <label for="cards" class="hint">カードの表と裏（Excel・スプレッドシートの 2 列をそのまま貼れる。タブ区切りも可）</label>
       <textarea id="cards" rows="6" spellcheck="false"></textarea>
-      <div class="ak-add" role="group" aria-label="1 枚ずつ足す">
+      <div class="ak-add" role="group" aria-label="1 枚ずつ追加">
         <label for="add-f" class="visually-hidden">表</label>
         <input type="text" id="add-f" maxlength="200" placeholder="表">
         <label for="add-b" class="visually-hidden">裏</label>
         <input type="text" id="add-b" maxlength="200" placeholder="裏">
-        <button type="button" class="btn" id="add">足す</button>
+        <button type="button" class="btn" id="add">追加</button>
       </div>
       <div class="report" id="report" aria-live="polite"></div>
     </fieldset>
 
     <!-- 2. 印刷の形と、印刷ボタン・見本 -->
     <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷と見本</h2>
+      <h2 id="h-preview" class="visually-hidden">印刷とプレビュー</h2>
       <fieldset class="field ak-pick" id="pick-box" hidden>
         <legend class="visually-hidden">印刷するカード</legend>
         <div class="seg">
@@ -101,7 +101,7 @@
         <button type="button" id="flip" class="btn">画面でめくる</button>
       </div>
       <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="sheets" class="sheets" aria-label="印刷の見本"></div>
+      <div id="sheets" class="sheets" aria-label="印刷プレビュー"></div>
     </section>
 
     <!-- 3. くわしい設定 -->
@@ -142,7 +142,7 @@
         <button type="button" id="csv-export" class="btn">CSV に書き出す</button>
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_anki">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="gakushu-print_anki">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="backup-file" accept=".json,application/json,.csv,text/csv" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>
@@ -176,7 +176,7 @@
 
     <section id="scr-done" class="screen" hidden aria-labelledby="done-title">
       <div class="card result">
-        <h2 id="done-title" class="result-title">おしまい</h2>
+        <h2 id="done-title" class="result-title">終了</h2>
         <p id="done-sub" class="small"></p>
       </div>
       <div class="btn-col">
