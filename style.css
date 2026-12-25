@@ -395,9 +395,9 @@ output#tap-hint { font-size: var(--fs-m); font-weight: 400; }
 .hs-box .d { display: flex; align-items: center; justify-content: center; border: 0.15mm dotted #bbb; }
 .hs-box .op { font-weight: 700; }
 .hs-line { border-top: 0.5mm solid #333; margin: 0.6mm 0; }
-.hs-c12 .hs-box .d { width: 11mm; height: 12mm; font-size: 20pt; }
-.hs-c16 .hs-box .d { width: 10mm; height: 10.5mm; font-size: 18pt; }
-.hs-c20 .hs-box .d { width: 9mm; height: 9mm; font-size: 16pt; }
+.hs-c12 .hs-box .d { width: var(--w, 11mm); height: 12mm; font-size: 20pt; }
+.hs-c16 .hs-box .d { width: var(--w, 10mm); height: 10.5mm; font-size: 18pt; }
+.hs-c20 .hs-box .d { width: var(--w, 9mm); height: 9mm; font-size: 16pt; }
 
 /* 百ます */
 .hy-wrap { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; height: 100%; }

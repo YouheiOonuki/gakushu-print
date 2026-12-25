@@ -83,12 +83,20 @@
     return '<span class="f f-score"><span class="lbl">せいかい</span><span class="box sm"></span>／' + n + '</span>' + time;
   }
 
+  // 名前の字の幅（全角を 1 とした目安）。全角 11 字分を超えると右端が紙から切れるので、欄（52 mm）に収まる大きさに縮める
+  function nameStyle(name) {
+    var em = 0;
+    Array.from(name).forEach(function (ch) {
+      em += !/[\x20-\x7e]/.test(ch) ? 1 : /[ijlI.,'| ]/.test(ch) ? 0.28 : /[frt]/.test(ch) ? 0.38 : /[mwMW@%]/.test(ch) ? 0.92 : /[A-Z]/.test(ch) ? 0.66 : 0.57;
+    });
+    return em > 11.3 ? ' style="font-size:' + (49 / em).toFixed(2) + 'mm"' : '';
+  }
   function header(page, state, answer, pageNo, pageTotal) {
     var c = state.common, t = title(page, state);
     var fields = '';
     if (c.showName) {
       fields += '<span class="f f-name"><span class="lbl">' + L.name + '</span><span class="box name">' +
-        (c.name ? '<span class="' + (c.nameTrace ? 'name-trace' : 'name-dark') + '">' + esc(c.name) + '</span>' : '') + '</span></span>';
+        (c.name ? '<span class="' + (c.nameTrace ? 'name-trace' : 'name-dark') + '"' + nameStyle(c.name) + '>' + esc(c.name) + '</span>' : '') + '</span></span>';
     }
     if (c.showDate) {
       fields += L.date ? '<span class="f f-date"><span class="lbl">' + L.date + '</span><span class="box date"></span></span>'
@@ -136,7 +144,8 @@
       for (var i = 0; i < colsN; i++) out += '<span class="d' + (cls ? ' ' + cls : '') + '">' + (i >= pad ? s[i - pad] : '') + '</span>';
       return out;
     };
-    var html = '<ol class="hs hs-c' + page.count + '">';
+    var w = Calc.hissanCell(page.count, colsN);
+    var html = '<ol class="hs hs-c' + page.count + '"' + (w ? ' style="--w:' + w + 'mm"' : '') + '>';
     page.items.forEach(function (p, i) {
       var bottom = digits(p.b).replace('<span class="d">', '<span class="d op">' + OP_SIGN[p.op]);
       html += '<li><span class="no">(' + (page.startNo + i) + ')</span>' +

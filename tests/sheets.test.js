@@ -137,3 +137,26 @@ test('すべての種類で、同じ種なら同じ HTML（見本と印刷が一
     assert.ok(a.startsWith('<section class="sheet'), type);
   }
 });
+
+test('筆算のますは、4 問ならべて紙の余白の内に入る。入っていた形は style.css の幅のまま', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'style.css'), 'utf8');
+  for (const count of [12, 16, 20]) {
+    const base = Number(css.match(new RegExp('\\.hs-c' + count + ' \\.hs-box \\.d \\{ width: var\\(--w, ([\\d.]+)mm'))[1]);
+    for (const cols of [2, 3, 4, 5]) {
+      const w = C.hissanCell(count, cols);
+      if (w) assert.ok(w * cols * 4 + 18 <= 186 + 0.001 && w > 8, count + ' ' + cols);
+      else assert.ok(base * cols * 4 + 18 < 198, count + ' ' + cols);
+      assert.equal(w > 0, cols === 5);
+    }
+    assert.match(build({ type: 'arith', arith: { op: 'add', level: 'd3d3', style: 'tate', count, custom: '999+999' } }).r.html, /class="hs hs-c\d+" style="--w:8\.4mm"/);
+    assert.doesNotMatch(build({ type: 'arith', arith: { op: 'sub', level: 'd3d3', style: 'tate', count } }).r.html, /--w:/);
+  }
+});
+
+test('名前は 20 字まで欄に収まる。11 字までは字の大きさを変えない', () => {
+  const size = (name, nameTrace) => (build({ type: 'kana', common: { name, nameTrace } }).r.html.match(/class="name-(?:trace|dark)"(?: style="font-size:([\d.]+)mm")?/) || [])[1];
+  for (const n of [1, 9, 11]) assert.equal(size('あ'.repeat(n)), undefined, String(n));
+  for (const n of [12, 16, 20]) for (const t of [true, false]) assert.ok(size('あ'.repeat(n), t) * n <= 49.2, String(n));
+  assert.equal(size('Maximilian Alexander'), undefined);
+  assert.ok(size('W'.repeat(20)) * 20 * 0.92 <= 49.2);
+});
