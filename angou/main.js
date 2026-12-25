@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var A = window.Angou, S = window.AngouSheets, C = window.Calc;
+  var A = window.Angou, S = window.AngouSheets, C = window.Calc, T = window.TEXT.ui.ja;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gakushu-print_angou';
 
@@ -59,6 +59,8 @@
     });
   }
 
+  var page = window.MakePage({ width: 210 });
+
   var built = null;
   function render() {
     var view = A.viewOf(state, shared), ex = view.example;
@@ -70,24 +72,23 @@
     var line = $('cipher-line');
     var lbl = '<span class="lbl">暗号' + (ex ? '（例）' : '') + '</span>';
     if (!b.cipher.length) line.innerHTML = lbl + '（文を入れると、ここに暗号が出ます）';
-    else if (s.method === 'pict') line.innerHTML = lbl + 'マークは 下の見本と 印刷で 見てください。';
+    else if (s.method === 'pict') line.innerHTML = lbl + 'マークは 上の見本と 印刷で 見てください。';
     else line.innerHTML = lbl + S.esc(A.cipherText(b.cipher));
     $('pv-notes').hidden = !b.notes.length;
     $('pv-notes').textContent = b.notes.join(' ');
     var sheets = S.sheetsHtml(b);
-    $('sheets').innerHTML = sheets.length ? sheets.join('') : '<p class="small">印刷する紙を「くわしい設定」で選んでください。</p>';
-    $('sheets').classList.toggle('is-example', ex);
     var kinds = [];
     if (s.pages.cipher && b.cipher.length) kinds.push('暗号文');
     if (s.pages.tool) kinds.push('解読シート');
     if (s.pages.answer && b.cipher.length) kinds.push('答え');
-    $('pv-info').textContent = (ex ? '例・' : '') + 'A4 たて ' + sheets.length + ' 枚（' + kinds.join('・') + '）・あんごう ばんごう ' + C.seedLabel(s.seed);
-    $('more-state').textContent = moreState();
-    $('fixbar-type').textContent = (ex ? '例・' : '') + A.METHODS[s.method].label + '・A4 ' + sheets.length + ' 枚';
+    var made = 'A4 ' + sheets.length + '枚。' + A.METHODS[s.method].label + (s.method === 'shift' ? ' ' + s.key : '');
+    page.show({ html: sheets.join(''), made: made, by: (s.rev && s.method !== 'rev' ? 'さかさ／' : '') + kinds.join('・'), example: ex,
+      empty: '「くわしい設定」で選んでください。', info: T.sheetsAll(sheets.length), all: T.seeAll(sheets.length) });
+    $('preview-id').textContent = C.seedLabel(s.seed);
+    window.YorozuScreen.detailsSummary({ 'key-field': s.key + '（あ→' + A.KANA[s.key] + '）', 'sec-more': moreState() });
     $('decode-hint').textContent = s.method === 'pict' ? 'え・きごう は字で入れられないので、解読シートの表で といてください。' : 'いまの しかた（' + S.keyText(b) + '）で もどします。';
     $('decode-in').disabled = s.method === 'pict';
     runDecode();
-    fitPreview();
     window.yzUsed?.();
   }
   function moreState() {
@@ -99,14 +100,6 @@
     if (!s.pages.answer) bits.push('答えなし');
     return bits.join('・');
   }
-  function fitPreview() {
-    var box = $('sheets'), w = box.clientWidth;
-    if (!w) return;
-    box.style.setProperty('--z', String(Math.min(1, (w - 4) / 794)));
-    box.style.setProperty('--zs', String(Math.min(1, (w - 4) / 794) * 0.3));
-  }
-  addEventListener('resize', fitPreview);
-
   function runDecode() {
     var t = $('decode-in').value;
     $('decode-out').textContent = t && built && state.method !== 'pict' ? A.decodeText(t, built.key) : '';
@@ -118,8 +111,6 @@
     writeForm();
     render();
     save();
-    barReady = true;
-    updateBar();
   }
   document.querySelectorAll('input[name="method"]').forEach(function (r) { r.addEventListener('change', changed); });
   ['key', 'pg-cipher', 'pg-tool', 'pg-answer', 'hint', 'rev', 'credit'].forEach(function (id) { $(id).addEventListener('change', changed); });
@@ -133,14 +124,6 @@
   $('print').addEventListener('click', function () { render(); window.print(); });
   addEventListener('beforeprint', function () { render(); });
   $('msg-show').addEventListener('click', function () { msgHidden = false; leaveShared(); writeForm(); render(); save(); $('msg').focus(); });
-
-  // --- 固定バー（SCREEN.md 1.2）---
-  var barReady = false, printInView = true;
-  function updateBar() { $('fixbar').hidden = !(barReady && !printInView); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { printInView = es[es.length - 1].isIntersecting; updateBar(); }, { rootMargin: '-45px 0px 0px 0px' }).observe($('print-row'));
-  }
-  $('fixbar-print').addEventListener('click', function () { $('print').click(); });
 
   // --- 共有 ---
   function leaveShared() {

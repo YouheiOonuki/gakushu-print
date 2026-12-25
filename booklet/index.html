@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -43,43 +43,55 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./book.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
-<body class="tool-page">
+<body class="tool-page make-sub">
 
-  <header class="app-header">
-    <p class="crumb"><a href="../">学習プリントメーカー</a></p>
-    <h1>おでかけ冊子</h1>
-    <p class="subtitle">迷路・点つなぎ・ビンゴを 1 冊に。電車や待ち時間に、スマホ以外で。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.2）: 印刷ボタンが画面の外にあるときだけ上端に出す -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-type"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>印刷する</b></button>
   </div>
 
-  <main class="app-main">
+  <main class="v3-make">
 
-    <!-- data-keep: A2 の定型（登録不要・無料・保存は端末の中だけ） -->
-    <p class="badge" data-keep>登録不要・印刷は無料・設定はこの端末のブラウザにだけ保存します</p>
-    <div id="shared-banner" class="notice" role="status" hidden>共有された冊子です（もんだい ばんごう <span id="shared-seed"></span>）。何か変えるまで、あなたの保存した設定は上書きしません。</div>
-    <p id="load-msg" class="notice" role="status" hidden></p>
+    <h1>おでかけ冊子</h1>
 
-    <!-- 1. 作り方 -->
-    <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">作り方</h2>
-      <div class="types">
-        <label class="tile"><input type="radio" name="layout" value="a5" checked><span class="t-ico" aria-hidden="true">📖</span><span class="t-name">A5 の冊子</span><span class="t-sub">A4 両面・折ってとじる</span></label>
-        <label class="tile"><input type="radio" name="layout" value="mini"><span class="t-ico" aria-hidden="true">✂</span><span class="t-name">ミニブック</span><span class="t-sub">A4 1 枚・8 ページ</span></label>
-        <label class="tile"><input type="radio" name="layout" value="cut"><span class="t-ico" aria-hidden="true">▯▯</span><span class="t-name">切ってとじる</span><span class="t-sub">両面印刷できないとき</span></label>
+    <!-- 面: 出来上がる紙の 1 行・中身・主のボタン 1 つ -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="印刷する紙">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
       </div>
+      <button type="button" class="btn-primary" id="print">印刷する</button>
     </section>
 
-    <!-- 2. 最小の設定 -->
-    <section class="card" id="sec-opts" aria-labelledby="h-opts">
-      <h2 id="h-opts">だれが・どこで</h2>
-      <fieldset class="field">
+    <!-- 主な入力: 作り方と年齢 -->
+    <div class="v3-set">
+      <div id="shared-banner" class="notice" role="status" hidden>共有された冊子です（もんだい ばんごう <span id="shared-seed"></span>）。何か変えるまで、あなたの保存した設定は上書きしません。</div>
+      <p id="load-msg" class="notice" role="status" hidden></p>
+      <fieldset class="pick">
+        <legend>作り方</legend>
+        <div class="types">
+          <label class="tile"><input type="radio" name="layout" value="a5" checked><span class="t-name">A5 の冊子</span><span class="t-sub">A4 両面・折ってとじる</span></label>
+          <label class="tile"><input type="radio" name="layout" value="mini"><span class="t-name">ミニブック</span><span class="t-sub">A4 1 枚・8 ページ</span></label>
+          <label class="tile"><input type="radio" name="layout" value="cut"><span class="t-name">切ってとじる</span><span class="t-sub">両面印刷できないとき</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="pick">
         <legend>年齢</legend>
         <div class="seg">
           <label><input type="radio" name="age" value="y"> 4〜6さい</label>
@@ -87,108 +99,129 @@
           <label><input type="radio" name="age" value="u"> 小学3年〜</label>
         </div>
       </fieldset>
-      <div class="field">
-        <label for="scene">場面（ビンゴの題と表紙）</label>
-        <select id="scene">
-          <option value="train">でんしゃ・しんかんせん</option>
-          <option value="car">くるま・バス</option>
-          <option value="wait">びょういん・まちじかん</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="name">名前（任意）</label>
-        <input type="text" id="name" maxlength="20" placeholder="例：はなこ">
+    </div>
+
+    <!-- 見本。印刷する紙（#print-sheets）と同じ物の 1 枚目を縮めて見せる -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">印刷の見本</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
+        <button type="button" class="btn" id="reseed">べつの問題にする</button>
+        <p class="small">もんだい ばんごう <span id="preview-id"></span></p>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 3. 印刷ボタンと見本 -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷とプレビュー</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="reseed" class="btn">べつの問題にする</button>
-      </div>
-      <p class="printer-set" id="printer-set"></p>
-      <p class="small" id="pv-info" aria-live="polite"></p>
+    <!-- 折りたたみの設定。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
       <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <details class="custom" id="fold-box">
-        <summary>折り方・とじ方</summary>
+      <details class="v3-opt" id="opt-scene">
+        <summary>場面・名前 <span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="scene">場面（ビンゴの題と表紙）</label>
+          <select id="scene">
+            <option value="train">でんしゃ・しんかんせん</option>
+            <option value="car">くるま・バス</option>
+            <option value="wait">びょういん・まちじかん</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="name">名前（任意）</label>
+          <input type="text" id="name" maxlength="20" placeholder="例：はなこ">
+        </div>
+      </details>
+      <details class="v3-opt" id="fold-box">
+        <summary>プリンターの設定・折り方 <span class="opt-state"></span></summary>
+        <p class="printer-set" id="printer-set"></p>
+        <h3 class="sub-h">折り方・とじ方</h3>
         <ol class="steps" id="fold-steps"></ol>
       </details>
-      <div id="book-pv" class="book-pv" aria-label="冊子のページ（読む順）"></div>
-      <details class="custom" id="imposed-box">
-        <summary>印刷される紙の並びを見る</summary>
-        <p class="hint" id="imposed-hint"></p>
-        <div id="sheets-pv" class="sheets-pv"></div>
+      <details class="v3-opt" id="pages-box">
+        <summary>冊子のページ（読む順） <span class="opt-state"></span></summary>
+        <div id="book-pv" class="book-pv"></div>
       </details>
-    </section>
+      <details class="v3-opt" id="sec-more">
+        <summary>くわしい設定 <span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="title">表紙の題（任意）</label>
+          <input type="text" id="title" maxlength="24" placeholder="例：おばあちゃんちへ いく ブック">
+        </div>
+        <fieldset class="field" id="counts-box">
+          <legend>ページの数（A5・切ってとじる）</legend>
+          <p class="hint">4 の倍数にそろうよう、足りない分は「じゆうちょう」のページが入ります。</p>
+          <div class="grid2" id="counts"></div>
+          <button type="button" class="btn btn-sm" id="counts-reset">年齢の標準にもどす</button>
+        </fieldset>
+        <div class="check-grid field">
+          <label class="inline"><input type="checkbox" id="answers" checked> 答えのページを入れる（うしろから 2 ページ目）</label>
+          <label class="inline"><input type="checkbox" id="flip-long"> プリンターが「長辺とじ」しか選べない（裏をさかさまに印刷する）</label>
+          <label class="inline"><input type="checkbox" id="credit" checked> うら表紙に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
+        </div>
+      </details>
+      </div>
+    </div>
 
-    <!-- 4. くわしい設定 -->
-    <details class="card opt" id="sec-more">
-      <summary>くわしい設定: <span class="opt-state" id="more-state"></span></summary>
-      <div class="field">
-        <label for="title">表紙の題（任意）</label>
-        <input type="text" id="title" maxlength="24" placeholder="例：おばあちゃんちへ いく ブック">
+    <div class="v3-rest">
+      <div class="v3-opts">
+      <details class="v3-opt" id="sec-save">
+        <summary>共有・バックアップ</summary>
+        <div class="btn-row" id="shared-keep-row" hidden>
+          <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
+        </div>
+        <h3 class="sub-h">同じ冊子を共有する</h3>
+        <p class="hint">リンクを開いた人は、同じ問題の冊子を印刷できます。</p>
+        <label class="inline field"><input type="checkbox" id="share-name"> 名前もリンクに入れる</label>
+        <div class="btn-row"><button type="button" id="share" class="btn">共有リンクを作ってコピー</button></div>
+        <label for="share-url" class="visually-hidden">共有リンク</label>
+        <input type="text" id="share-url" class="share-url" readonly hidden>
+        <p id="share-msg" class="small" aria-live="polite"></p>
+        <h3 class="sub-h">バックアップ</h3>
+        <div class="btn-row">
+          <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
+          <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
+          <button type="button" class="btn" data-reset-storage="gakushu-print_booklet">保存したデータをすべて削除（初期状態に戻す）</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        <p id="backup-msg" class="small" aria-live="polite"></p>
+        <p class="small">設定はこの端末のブラウザ（localStorage、キー <code>gakushu-print_booklet</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+      </details>
+      <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-004） -->
+      <details class="about-tool v3-opt" id="about-tool">
+        <summary>使い方・しくみ・注意</summary>
+        <h3>おでかけ冊子でわかること</h3>
+        <p>迷路・点つなぎ・見つけたらビンゴ・ことばさがし・すうじパズル・まるばつとじんとり・おえかきを 1 冊にして、印刷できます。表紙に名前と日付を入れ、答えはうしろから 2 ページ目に付きます。</p>
+        <h3>使い方の要点</h3>
+        <ul>
+        <li>作り方（A5 の冊子・ミニブック・切ってとじる）を選びます。</li>
+        <li>年齢と場面を選びます。名前は任意です。</li>
+        <li>「印刷する」を押し、折り方のとおりに折ってとじます。</li>
+        </ul>
+        <h3>しくみ</h3>
+        <p>年齢は「4〜6さい」「小学1〜2年」「小学3年〜」の 3 段階で、迷路のます・点の数・ビンゴのます・ことばさがしの広さが変わります。A5 の冊子は、A4 の紙をよこにして両面に 2 ページずつ印刷します。プリンターの設定は、両面印刷・短辺とじ・用紙 A4・拡大縮小なし（100%）です。ミニブックは A4 1 枚の片面に 8 ページを並べ、1 本切って折ります。「べつの問題にする」を押すたびに問題が変わり、もんだい ばんごうと設定が同じなら同じ冊子になります。</p>
+        <h3>注意</h3>
+        <p>裏が上下さかさまに出たら、とじ方を入れかえてください。長辺とじしか選べないときは、くわしい設定の「長辺とじしか選べない」にチェックします。設定はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには設定が入ります（名前はチェックしたときだけ）。</p>
+        <p>折り方と年齢ごとのむずかしさは<a href="./guide.html">おでかけ冊子の使い方</a>に。</p>
+      </details>
+      <!-- /about-tool -->
       </div>
-      <fieldset class="field" id="counts-box">
-        <legend>ページの数（A5・切ってとじる）</legend>
-        <p class="hint">4 の倍数にそろうよう、足りない分は「じゆうちょう」のページが入ります。</p>
-        <div class="grid2" id="counts"></div>
-        <button type="button" class="btn btn-sm" id="counts-reset">年齢の標準にもどす</button>
-      </fieldset>
-      <div class="check-grid field">
-        <label class="inline"><input type="checkbox" id="answers" checked> 答えのページを入れる（うしろから 2 ページ目）</label>
-        <label class="inline"><input type="checkbox" id="flip-long"> プリンターが「長辺とじ」しか選べない（裏をさかさまに印刷する）</label>
-        <label class="inline"><input type="checkbox" id="credit" checked> うら表紙に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">使い方・プリンターの設定・よくある質問</a></p>
       </div>
-    </details>
+    </div>
 
-    <!-- 5. 共有・バックアップ -->
-    <details class="card opt" id="sec-save">
-      <summary>共有・バックアップ</summary>
-      <div class="btn-row" id="shared-keep-row" hidden>
-        <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
-      </div>
-      <h3 class="sub-h">同じ冊子を共有する</h3>
-      <p class="hint">リンクを開いた人は、同じ問題の冊子を印刷できます。</p>
-      <label class="inline field"><input type="checkbox" id="share-name"> 名前もリンクに入れる</label>
-      <div class="btn-row"><button type="button" id="share" class="btn">共有リンクを作ってコピー</button></div>
-      <label for="share-url" class="visually-hidden">共有リンク</label>
-      <input type="text" id="share-url" class="share-url" readonly hidden>
-      <p id="share-msg" class="small" aria-live="polite"></p>
-      <h3 class="sub-h">バックアップ</h3>
-      <div class="btn-row">
-        <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
-        <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_booklet">保存したデータをすべて削除（初期状態に戻す）</button>
-      </div>
-      <input type="file" id="backup-file" accept=".json,application/json" hidden>
-      <p id="backup-msg" class="small" aria-live="polite"></p>
-      <p class="small">設定はこの端末のブラウザ（localStorage、キー <code>gakushu-print_booklet</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-004） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>使い方・しくみ・注意</summary>
-      <h3>おでかけ冊子でわかること</h3>
-      <p>迷路・点つなぎ・見つけたらビンゴ・ことばさがし・すうじパズル・まるばつとじんとり・おえかきを 1 冊にして、印刷できます。表紙に名前と日付を入れ、答えはうしろから 2 ページ目に付きます。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-      <li>作り方（A5 の冊子・ミニブック・切ってとじる）を選びます。</li>
-      <li>年齢と場面を選びます。名前は任意です。</li>
-      <li>「印刷する・PDF に保存」を押し、折り方のとおりに折ってとじます。</li>
-      </ul>
-      <h3>しくみ</h3>
-      <p>年齢は「4〜6さい」「小学1〜2年」「小学3年〜」の 3 段階で、迷路のます・点の数・ビンゴのます・ことばさがしの広さが変わります。A5 の冊子は、A4 の紙をよこにして両面に 2 ページずつ印刷します。プリンターの設定は、両面印刷・短辺とじ・用紙 A4・拡大縮小なし（100%）です。ミニブックは A4 1 枚の片面に 8 ページを並べ、1 本切って折ります。「べつの問題にする」を押すたびに問題が変わり、もんだい ばんごうと設定が同じなら同じ冊子になります。</p>
-      <h3>注意</h3>
-      <p>裏が上下さかさまに出たら、とじ方を入れかえてください。長辺とじしか選べないときは、くわしい設定の「長辺とじしか選べない」にチェックします。設定はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには設定が入ります（名前はチェックしたときだけ）。</p>
-      <p>折り方と年齢ごとのむずかしさは<a href="./guide.html">おでかけ冊子の使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-    <p class="small center"><a href="./guide.html">使い方・プリンターの設定・よくある質問</a></p>
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <p class="hint" id="imposed-hint"></p>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/gakko/">学校</a></li><!-- yorozu-foot:end -->
@@ -211,6 +244,10 @@
   <script src="./book.js"></script>
   <script src="./pages.js"></script>
   <script src="../reset-storage.js"></script>
+  <script src="../screen.js"></script>
+  <script src="../screen-v3.js"></script>
+  <script src="../full.js"></script>
+  <script src="../make.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

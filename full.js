@@ -1,7 +1,7 @@
 // ===========================
-// 印刷する紙を全部見せる画面（<dialog class="full">）。日本語版と英語版の両方が使う。形は style.css の「紙を全部見せる画面」
+// 印刷する紙を全部見せる画面（<dialog class="full">）。作る画面のどれも使う。形は style.css の「紙を全部見せる画面」
 // はじめは画面の幅に合わせ、紙を押すと原寸（幅に収まる画面では、はじめから原寸）。中身は開いた時に #sheets から写す
-// window.FullView({ width: 用紙の幅 mm を返す関数, fit: 原寸の時のボタンの字, actual: 幅に合わせている時のボタンの字 })
+// window.FullView({ width: 用紙の幅 mm を返す関数, fit: 原寸の時のボタンの字, actual: 幅に合わせている時のボタンの字, sheet: 紙 1 枚の選択子（無ければ .sheet） })
 // 使う要素の id: btn-full・sheets・thumbs・made・full・full-h・full-zoom・full-close・full-sheets
 // ===========================
 (function () {
@@ -9,11 +9,11 @@
   function $(id) { return document.getElementById(id); }
 
   window.FullView = function (o) {
-    var full = $('full'), papers = $('full-sheets');
+    var full = $('full'), papers = $('full-sheets'), sheet = o.sheet || '.sheet';
     function open(page) {
       if ($('btn-full').disabled) return;
       $('full-h').textContent = $('made').textContent;
-      papers.classList.toggle('letter', $('sheets').classList.contains('letter'));
+      ['letter', 'is-example'].forEach(function (c) { papers.classList.toggle(c, $('sheets').classList.contains(c)); });
       papers.innerHTML = $('sheets').innerHTML;
       full.showModal();
       actual(false);
@@ -40,7 +40,7 @@
       papers.scrollBy(b.left + fx * b.width - x, b.top + fy * b.height - y);
     }
     papers.addEventListener('click', function (e) {
-      var s = e.target.closest('.sheet');
+      var s = e.target.closest(sheet);
       if (s) toggle(s, e.clientX, e.clientY);
     });
     $('full-zoom').addEventListener('click', function () {
@@ -53,7 +53,7 @@
     $('btn-full').addEventListener('click', function () { open(0); });
     $('sheets').addEventListener('click', function () { open(0); });
     $('thumbs').addEventListener('click', function (e) {
-      var s = e.target.closest('.sheet');
+      var s = e.target.closest(sheet);
       if (s) open(1 + Array.prototype.indexOf.call(this.children, s));
     });
     $('full-close').addEventListener('click', function () { full.close(); });

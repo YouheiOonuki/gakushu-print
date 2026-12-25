@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var A = window.Anki, C = window.Calc;
+  var A = window.Anki, C = window.Calc, T = window.TEXT.ui.ja;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gakushu-print_anki';
 
@@ -42,11 +42,12 @@
     });
   }
 
+  var SIDES = { both: '両面', front: '表だけ', back: '裏だけ' };
   function moreState() {
     var bits = [];
     if (state.red) bits.push('赤シート用（片面）');
     else {
-      bits.push({ both: '両面', front: '表だけ', back: '裏だけ' }[state.sides]);
+      bits.push(SIDES[state.sides]);
       if (state.sides !== 'front') bits.push(state.binding === 'short' ? '短辺とじ' : '長辺とじ');
     }
     bits.push(state.cut ? '切る線あり' : '切る線なし');
@@ -60,6 +61,8 @@
     $('report').innerHTML = h;
   }
 
+  var page = window.MakePage({ width: A.PAPER.w });
+
   function render() {
     parsed = A.viewCards(state.text);
     report();
@@ -71,29 +74,17 @@
     setRadio('pick', pick);
     var n = sel.cards.length;
     var r = A.render(sel.cards, state, C.CREDIT);
-    $('sheets').innerHTML = n ? r.html : '<p class="ak-empty">カードを入れると、ここに印刷プレビューが出ます。</p>';
-    $('sheets').classList.toggle('is-example', parsed.example);
-    var L = A.LAYOUTS[state.layout];
-    $('pv-info').textContent = n
-      ? (parsed.example ? '例・' : '') + L.label + '・紙 ' + r.sheets + ' 枚（' + r.pages + ' ページ' + (!state.red && state.sides === 'both' ? '。表と裏が交互' : '') + '）'
-      : '';
-    $('print').disabled = !n;
+    var shape = A.LAYOUTS[state.layout].label.split('（')[0].replace(' 面', '面'), both = !state.red && state.sides === 'both';
+    var side = state.red ? '赤シート用（片面）' : SIDES[state.sides];
+    page.show({ html: r.html, made: 'A4 ' + r.sheets + '枚。カード ' + n + '枚', by: shape + '・' + side, example: parsed.example,
+      empty: 'カードを入れてください。', info: T.sheetsAll(r.sheets), all: both ? '表と裏を見る' : T.seeAll(r.pages), hideBar: document.body.classList.contains('playing') });
+    $('preview-parts').textContent = n && both ? r.pages + 'ページ。表と裏が交互' : '';
     $('flip').disabled = !n;
     $('sides-box').hidden = state.red;
     $('binding-box').hidden = state.red || state.sides === 'front';
-    $('more-state').textContent = moreState();
-    $('fixbar-type').textContent = n ? (parsed.example ? '例・' : '') + n + ' 枚・紙 ' + r.sheets + ' 枚' : '';
-    fitPreview();
+    window.YorozuScreen.detailsSummary({ 'opt-shape': shape + (state.red ? '・赤シート用' : ''), 'sec-more': moreState() });
     window.yzUsed?.();
   }
-
-  function fitPreview() {
-    var box = $('sheets'), w = box.clientWidth;
-    if (!w) return;
-    box.style.setProperty('--z', String(Math.min(1, (w - 4) / 794)));
-    box.style.setProperty('--zs', String(Math.min(1, (w - 4) / 794) * 0.3));
-  }
-  addEventListener('resize', fitPreview);
 
   var saveTimer = null;
   function changed() {
@@ -101,8 +92,6 @@
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 300);
-    barReady = true;
-    updateBar();
   }
   ['layout', 'sides', 'binding'].forEach(function (n) {
     document.querySelectorAll('input[name="' + n + '"]').forEach(function (r) { r.addEventListener('change', changed); });
@@ -133,14 +122,6 @@
   $('print').addEventListener('click', function () { render(); window.print(); });
   addEventListener('beforeprint', function () { if (!document.body.classList.contains('playing')) render(); });
 
-  // --- 固定バー（SCREEN.md 1.2）---
-  var barReady = false, printInView = true;
-  function updateBar() { $('fixbar').hidden = !(barReady && !printInView && parsed.cards.length > 0 && !document.body.classList.contains('playing')); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { printInView = es[es.length - 1].isIntersecting; updateBar(); }, { rootMargin: '-45px 0px 0px 0px' }).observe($('print-row'));
-  }
-  $('fixbar-print').addEventListener('click', function () { $('print').click(); });
-
   // --- 画面でめくる ---
   var deck = [], pos = 0, flipped = false, sheetOn = true, later = [], known = 0;
   function rnd() {
@@ -152,7 +133,7 @@
     document.body.classList.toggle('ak-playing', playing);
     $('scr-play').hidden = id !== 'scr-play';
     $('scr-done').hidden = id !== 'scr-done';
-    updateBar();
+    render();
     window.scrollTo(0, 0);
   }
   function startPlay(indexes) {

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var B = window.Book, P = window.BookPages, C = window.Calc;
+  var B = window.Book, P = window.BookPages, C = window.Calc, T = window.TEXT.ui.ja;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gakushu-print_booklet';
 
@@ -67,6 +67,7 @@
 
   var PRINTER = {
     a5: 'プリンターの設定: <b>両面印刷</b>・<b>短辺とじ</b>（短い辺でとじる）・用紙 A4・倍率 100%。はじめは 1 枚目だけ試すと安心です。',
+    a5long: 'プリンターの設定: <b>両面印刷</b>・<b>長辺とじ</b>（長い辺でとじる）・用紙 A4・倍率 100%。はじめは 1 枚目だけ試すと安心です。',
     mini: 'プリンターの設定: <b>片面</b>・用紙 A4・倍率 100%。印刷したら太い線を 1 本切って折ります。',
     cut: 'プリンターの設定: <b>片面</b>・用紙 A4・倍率 100%。まん中で切って重ね、左はしをとめます。',
   };
@@ -77,48 +78,33 @@
     cut: ['まん中の点線で切る。', 'ページの順に重ねて、左はしをホチキスで 2 か所とめる。'],
   };
 
+  var page = window.MakePage({ width: 297, sheet: '.bsheet' });   // A4 よこ
+
   var book = null;
   function render() {
     book = B.buildBook(state);
     var s = book.state, n = book.pages.length;
-    $('printer-set').innerHTML = PRINTER[s.layout];
+    $('printer-set').innerHTML = PRINTER[s.layout === 'a5' && s.flip === 'long' ? 'a5long' : s.layout];
     $('fold-steps').innerHTML = FOLD[s.layout].map(function (t) { return '<li>' + P.esc(t) + '</li>'; }).join('');
     var sheets = s.layout === 'a5' ? n / 4 : s.layout === 'cut' ? Math.ceil(n / 2) : 1;
-    $('pv-info').textContent = B.LAYOUTS[s.layout].label + '・' + n + ' ページ・A4 ' + sheets + ' 枚' + (s.layout === 'a5' ? '（両面）' : '') + '・もんだい ばんごう ' + C.seedLabel(s.seed);
+    var label = B.LAYOUTS[s.layout].label.split('（')[0], a5 = s.layout === 'a5', bind = s.flip === 'long' ? '長辺とじ' : '短辺とじ';
     $('pv-notes').hidden = !book.notes.length;
     $('pv-notes').textContent = book.notes.join(' ');
-    var pv = $('book-pv');
-    pv.classList.toggle('mini', book.mini);
-    pv.innerHTML = book.pages.map(function (p) { return '<figure>' + P.pageSvg(book, p) + '<figcaption>' + p.no + '</figcaption></figure>'; }).join('');
     $('imposed-hint').textContent = s.layout === 'a5' ? '紙 1 枚ごとに おもて・うら の順。両面印刷で 1 枚の紙の表と裏になります。' :
       s.layout === 'mini' ? '上の段はさかさまに印刷されます（折るとまっすぐになります）。' : '片面で、1 枚に 2 ページずつ。';
     var html = P.sheetsHtml(book);
     $('print-sheets').innerHTML = html;
-    if ($('imposed-box').open) renderImposed(html);
-    else $('sheets-pv').innerHTML = '';
-    $('more-state').textContent = moreState();
-    $('fixbar-type').textContent = B.LAYOUTS[s.layout].label + '・' + n + ' ページ';
+    page.show({ html: html, made: label + '。' + n + 'ページ', by: 'A4 ' + sheets + '枚・' + (a5 ? '両面印刷・' + bind : '片面印刷'),
+      info: T.sheetsAll(sheets), all: a5 ? '表と裏を見る' : T.seeAll(sheets) });
+    $('preview-id').textContent = C.seedLabel(s.seed);
+    window.YorozuScreen.detailsSummary({ 'opt-scene': [B.SCENES[s.scene].label, s.name].filter(Boolean).join('・'), 'fold-box': a5 ? '両面・' + bind : '片面',
+      'pages-box': n + 'ページ', 'sec-more': moreState() });
+    renderPages();
     window.yzUsed?.();
   }
-  function renderImposed(html) {
-    var box = $('sheets-pv');
-    box.innerHTML = html || P.sheetsHtml(book);
-    var faces = box.querySelectorAll('.bsheet');
-    var s = book.state;
-    faces.forEach(function (el) {
-      var cap = document.createElement('p');
-      cap.className = 'face-cap';
-      cap.textContent = el.getAttribute('aria-label');
-      el.parentNode.insertBefore(cap, el);
-    });
-    scaleImposed();
-    void s;
-  }
-  function scaleImposed() {
-    document.querySelectorAll('#sheets-pv .bsheet').forEach(function (el) {
-      var sc = el.clientWidth / (297 * 96 / 25.4);
-      el.querySelector('.bsheet-in').style.transform = 'scale(' + sc + ')';
-    });
+  function renderPages() {
+    $('book-pv').classList.toggle('mini', book.mini);
+    $('book-pv').innerHTML = !$('pages-box').open ? '' : book.pages.map(function (p) { return '<figure>' + P.pageSvg(book, p) + '<figcaption>' + p.no + '</figcaption></figure>'; }).join('');
   }
   function moreState() {
     var s = state, bits = [];
@@ -135,8 +121,6 @@
     writeForm();
     render();
     save();
-    barReady = true;
-    updateBar();
   }
   document.querySelectorAll('input[name="layout"], input[name="age"]').forEach(function (r) { r.addEventListener('change', function () { changed(false); }); });
   ['scene', 'answers', 'flip-long', 'credit'].forEach(function (id) { $(id).addEventListener('change', function () { changed(false); }); });
@@ -146,16 +130,7 @@
   $('reseed').addEventListener('click', function () { state.seed = newSeed(); leaveShared(); render(); save(); });
   $('print').addEventListener('click', function () { render(); window.print(); });
   addEventListener('beforeprint', function () { render(); });
-  $('imposed-box').addEventListener('toggle', function () { if ($('imposed-box').open) renderImposed(); });
-  addEventListener('resize', scaleImposed);
-
-  // --- 固定バー（SCREEN.md 1.2）---
-  var barReady = false, printInView = true;
-  function updateBar() { $('fixbar').hidden = !(barReady && !printInView); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { printInView = es[es.length - 1].isIntersecting; updateBar(); }, { rootMargin: '-45px 0px 0px 0px' }).observe($('print-row'));
-  }
-  $('fixbar-print').addEventListener('click', function () { $('print').click(); });
+  $('pages-box').addEventListener('toggle', renderPages);
 
   // --- 共有 ---
   function leaveShared() {
