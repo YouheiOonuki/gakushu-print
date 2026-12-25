@@ -1,9 +1,7 @@
 /* ===========================
    暗号メーカー — ../style.css の上に重ねる（紙は style.css の .sheet: A4 縦 210×297mm）
    =========================== */
-.crumb { font-size: var(--fs-s); }
-.crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.msg-box textarea { font-size: 1.1rem; min-height: 5.5rem; }
+.msg-box textarea { font-size: 1.1rem; min-height: 5.5rem; margin-bottom: 0; }
 .count { font-size: var(--fs-s); color: var(--muted); text-align: right; max-width: 100%; }
 .cipher-line { font-size: var(--fs-m); background: var(--bg); border: 1px dashed var(--border); border-radius: var(--radius); padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 2.4rem; }
 .cipher-line .lbl { display: block; font-size: var(--fs-s); color: var(--muted); }
@@ -11,7 +9,20 @@
 .key-row select { max-width: 9rem; }
 .key-row .key-ex { font-size: var(--fs-s); color: var(--muted); }
 .decode-out { font-size: var(--fs-m); font-weight: 700; min-height: 1.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.types.six { grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr)); }
+@media screen {
+  .msg-box > label { display: block; font-size: 18px; margin-bottom: var(--sp-2); }
+  .msg-box { position: relative; }
+  .msg-box > label .hint { display: block; font-size: var(--fs-s); font-weight: 400; margin: 0; }
+  .msg-box .count { position: absolute; top: 0; right: 0; margin: 0; line-height: 1.8; }
+  .v3-make .v3-sample > .cipher-line { grid-column: 1 / -1; margin: var(--sp-3) 0 0; }
+}
+@media screen and (max-width: 799.98px) {
+  .v3-make .pick { margin-bottom: 10px; }
+  .msg-box > label { line-height: 1.5; margin-bottom: var(--sp-1); }
+  .v3-make .msg-box textarea { min-height: 0; height: 64px; }
+  .v3-make .tile { min-height: 46px; }
+  .v3-make .pick legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* ---------- 紙 ---------- */
 .sheet.angou .sh-head .tf { display: inline-block; min-width: 24mm; border-bottom: 0.3mm solid #444; font-size: 14pt; padding: 0 1mm; text-align: center; }

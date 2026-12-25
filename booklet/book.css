@@ -4,25 +4,46 @@
    =========================== */
 @page { size: A4 landscape; margin: 0; }
 
-/* 見本: 読む順のページ（本の形） */
-.book-pv { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 0.5rem; margin-top: 0.6rem; }
+/* 冊子のページ（読む順） */
+.book-pv { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 0.5rem; }
 .book-pv figure { margin: 0; }
 .book-pv svg { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); background: #fff; }   /* 紙の影（皮に --shadow は無いので値で。main と同じ形） */
 .book-pv figcaption { font-size: var(--fs-s); color: var(--muted); text-align: center; margin-top: 0.15rem; }
 .book-pv.mini { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); }
 
-/* 印刷のしかた（主なボタンの直下の 1 行） */
+/* プリンターの設定 */
 .printer-set { font-size: var(--fs-s); background: var(--accent-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-2) var(--sp-3); margin: var(--sp-1) 0 var(--sp-2); }
 .printer-set b { color: var(--accent); }
 .steps { padding-left: 1.3rem; }
 .steps li { margin: 0.15rem 0; }
 
-/* 印刷の並び（面付け）の見本 */
-.sheets-pv { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
-.sheets-pv .bsheet { width: 100%; aspect-ratio: 297 / 210; height: auto; }
-.sheets-pv .face-cap { font-size: var(--fs-s); color: var(--muted); }
+@media screen {
+  /* 見本: よこの紙の 1 枚目を縮めた物（210mm ＝ 793.7px）。枚数とボタンは下に並べる。原寸は dialog.full */
+  .v3-make .v3-sample { column-gap: 0; }
+  .v3-make .sheets { --z: calc(var(--paper-h) / 793.7); width: calc(var(--paper-h) * 297px / 210); }
+  .v3-make .sheets .bsheet { zoom: var(--z); box-shadow: none; }
+  .bsheet::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--border); pointer-events: none; }   /* 紙のふち。見本だけで、印刷には出ない */
+  .v3-make .sheets .bsheet + .bsheet { display: none; }
+  .v3-make .sample-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+  .sample-side .small span { display: inline; }
+  .thumbs .bsheet::after { border-width: 7px; }
+  .thumbs .bsheet { zoom: calc(110 / 793.7); box-shadow: none; cursor: zoom-in; }
+  /* 紙を全部見せる画面: 紙の上に「1 まいめの おもて」 */
+  .full > .hint { flex: none; margin: 0; padding: 0 var(--sp-4) var(--sp-2); background: var(--bg); }
+  .full .sheets .bsheet { zoom: var(--fit, 1); overflow: visible; box-shadow: none; margin: calc(32px / var(--fit, 1)) auto 0; cursor: zoom-in; }
+  .full .sheets .bsheet:first-child { margin-top: calc(28px / var(--fit, 1)); }
+  .full .sheets .bsheet::before { content: attr(aria-label); position: absolute; left: 0; bottom: 100%; font-size: calc(16px / var(--fit, 1)); line-height: 1.6; }
+  .full .bsheet::after { content: none; }
+  .full .sheets.is-actual .bsheet { --fit: 1; cursor: zoom-out; }
+  .full .sheets.is-fit .bsheet { cursor: default; }
+}
+/* よこの紙が列の幅に入る高さ（列の幅 × 210 ÷ 297 より小さい数） */
+@media screen and (max-width: 379.98px) { .v3-make .v3-sample { --paper-h: 196; } }
+@media screen and (min-width: 800px) { .v3-make .v3-sample { --paper-h: 236; } }
+@media screen and (min-width: 961px) { .v3-make .v3-sample { --paper-h: 284; } }
+@media screen and (min-width: 1240px) { .v3-make .v3-sample { --paper-h: 368; } }
 
-.bsheet { position: relative; background: #fff; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.bsheet { position: relative; width: 297mm; height: 210mm; background: #fff; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .bsheet-in { position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; transform-origin: 0 0; }
 .bsheet-face { position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; }
 .bsheet.rot180 .bsheet-face { transform: rotate(180deg); transform-origin: 148.5mm 105mm; }
@@ -52,5 +73,3 @@
   #print-sheets .bsheet:last-child { break-after: auto; page-break-after: auto; }
   ins.adsbygoogle, .google-auto-placed, iframe[id^="aswift"], iframe[id^="google_ads"] { display: none !important; }
 }
-.crumb { font-size: var(--fs-s); }
-.crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }

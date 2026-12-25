@@ -144,6 +144,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `play.css` | 遊ぶ画面の見た目（`style.css` の上に重ねる） |
 | `main.js` | 画面の制御・保存・共有リンク・印刷（日本語版と英語版の両方が使う） |
 | `full.js` | 紙を全部見せる画面 |
+| `make.js` | 紙を作る画面の、面・見本・上端の帯に書く（暗号メーカー・暗記カード・おでかけ冊子） |
 | `screen.js` / `screen-v3.js` / `skin-v3.css` | 上端の固定バーと折りたたみの状態 / v3 の頁の動き / v3 の皮（どれも youheioonuki.github.io の `tools/common/` の写し。手で直さない） |
 | `style.css` | 見た目（サイト共通の皮。遊ぶ画面〈data-skin="base"〉は前からの配色）、ダークモード対応とプリント（mm 単位）・印刷 |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |

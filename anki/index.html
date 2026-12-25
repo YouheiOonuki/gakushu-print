@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -45,111 +45,141 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../play.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./anki.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
-<body class="tool-page">
+<body class="tool-page make-sub">
 
-  <header class="app-header">
-    <p class="crumb"><a href="../">学習プリントメーカー</a></p>
-    <h1>暗記カード作成</h1>
-    <p class="subtitle">表と裏を入れて、印刷か画面でめくる。入力は端末の外に出ません。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.2）: 印刷ボタンが画面の外にあるときだけ上端に出す -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-type"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>印刷する</b></button>
   </div>
 
-  <main class="app-main" id="app">
+  <main class="v3-make">
 
-    <!-- 1. カードの中身 -->
-    <fieldset class="card ak-input" id="sec-input">
-      <legend>カード（1 行に 1 枚「表,裏」）</legend>
-      <label for="cards" class="hint">カードの表と裏（Excel・スプレッドシートの 2 列をそのまま貼れる。タブ区切りも可）</label>
-      <textarea id="cards" rows="6" spellcheck="false"></textarea>
-      <div class="ak-add" role="group" aria-label="1 枚ずつ追加">
-        <label for="add-f" class="visually-hidden">表</label>
-        <input type="text" id="add-f" maxlength="200" placeholder="表">
-        <label for="add-b" class="visually-hidden">裏</label>
-        <input type="text" id="add-b" maxlength="200" placeholder="裏">
-        <button type="button" class="btn" id="add">追加</button>
+    <h1>暗記カード作成</h1>
+
+    <!-- 面: 出来上がる紙の 1 行・中身・主のボタン 1 つ -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="印刷する紙">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
       </div>
-      <div class="report" id="report" aria-live="polite"></div>
-    </fieldset>
+      <button type="button" class="btn-primary" id="print">印刷する</button>
+    </section>
 
-    <!-- 2. 印刷の形と、印刷ボタン・見本 -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷とプレビュー</h2>
-      <fieldset class="field ak-pick" id="pick-box" hidden>
+    <!-- 主な入力: カードの表と裏 -->
+    <div class="v3-set">
+      <fieldset class="pick ak-input" id="sec-input">
+        <legend>カード（1 行に 1 枚「表,裏」）</legend>
+        <label for="cards" class="hint">カードの表と裏（Excel・スプレッドシートの 2 列をそのまま貼れる。タブ区切りも可）</label>
+        <textarea id="cards" rows="6" spellcheck="false"></textarea>
+        <div class="ak-add" role="group" aria-label="1 枚ずつ追加">
+          <label for="add-f" class="visually-hidden">表</label>
+          <input type="text" id="add-f" maxlength="200" placeholder="表">
+          <label for="add-b" class="visually-hidden">裏</label>
+          <input type="text" id="add-b" maxlength="200" placeholder="裏">
+          <button type="button" class="btn" id="add">追加</button>
+        </div>
+        <div class="report" id="report" aria-live="polite"></div>
+      </fieldset>
+      <fieldset class="pick" id="pick-box" hidden>
         <legend class="visually-hidden">印刷するカード</legend>
         <div class="seg">
           <label><input type="radio" name="pick" value="all" checked> <span id="pick-all"></span></label>
           <label><input type="radio" name="pick" value="later"> <span id="pick-later"></span></label>
         </div>
       </fieldset>
-      <fieldset class="field ak-shape">
-        <legend class="visually-hidden">印刷の形</legend>
-        <div class="seg">
+    </div>
+
+    <!-- 見本。印刷ではこの #sheets がそのまま出る（画面では 1 枚目だけを縮めて見せる） -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">印刷の見本</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
+        <button type="button" class="btn" id="flip">画面でめくる</button>
+        <p class="small" id="preview-parts"></p>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 折りたたみの設定。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+      <details class="v3-opt" id="opt-shape">
+        <summary>印刷の形 <span class="opt-state"></span></summary>
+        <div class="seg" role="group" aria-label="印刷の形">
           <label><input type="radio" name="layout" value="meishi" checked> 名刺サイズ 10 面</label>
           <label><input type="radio" name="layout" value="a4half"> A4 2 面</label>
         </div>
         <label class="inline ak-redopt"><input type="checkbox" id="red"> 赤シート用（片面に表と赤字の裏）</label>
-      </fieldset>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="flip" class="btn">画面でめくる</button>
-      </div>
-      <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="sheets" class="sheets" aria-label="印刷プレビュー"></div>
-    </section>
-
-    <!-- 3. くわしい設定 -->
-    <details class="card opt" id="sec-more">
-      <summary>くわしい設定: <span class="opt-state" id="more-state"></span></summary>
-      <fieldset class="field" id="sides-box">
-        <legend>裏の印刷</legend>
-        <div class="seg">
-          <label><input type="radio" name="sides" value="both" checked> 両面（表と裏のページを交互に）</label>
-          <label><input type="radio" name="sides" value="front"> 表だけ</label>
-          <label><input type="radio" name="sides" value="back"> 裏だけ</label>
+      </details>
+      <details class="v3-opt" id="sec-more">
+        <summary>くわしい設定 <span class="opt-state"></span></summary>
+        <fieldset class="field" id="sides-box">
+          <legend>裏の印刷</legend>
+          <div class="seg">
+            <label><input type="radio" name="sides" value="both" checked> 両面（表と裏のページを交互に）</label>
+            <label><input type="radio" name="sides" value="front"> 表だけ</label>
+            <label><input type="radio" name="sides" value="back"> 裏だけ</label>
+          </div>
+          <p class="hint">片面プリンターは「表だけ」を印刷し、紙を裏返して入れなおして「裏だけ」を印刷します。</p>
+        </fieldset>
+        <fieldset class="field" id="binding-box">
+          <legend>両面印刷のとじ方</legend>
+          <div class="seg">
+            <label><input type="radio" name="binding" value="long" checked> 長辺とじ（ふつう）</label>
+            <label><input type="radio" name="binding" value="short"> 短辺とじ</label>
+          </div>
+          <p class="hint">プリンターの両面の設定と同じものを選びます。倍率は 100%（実際のサイズ）で。</p>
+        </fieldset>
+        <div class="check-grid field">
+          <label class="inline"><input type="checkbox" id="cut" checked> 切る線を入れる（ミシン目つきのカード用紙なら外す）</label>
+          <label class="inline"><input type="checkbox" id="num" checked> カードの角に番号を入れる</label>
+          <label class="inline"><input type="checkbox" id="credit" checked> 紙の下に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
         </div>
-        <p class="hint">片面プリンターは「表だけ」を印刷し、紙を裏返して入れなおして「裏だけ」を印刷します。</p>
-      </fieldset>
-      <fieldset class="field" id="binding-box">
-        <legend>両面印刷のとじ方</legend>
-        <div class="seg">
-          <label><input type="radio" name="binding" value="long" checked> 長辺とじ（ふつう）</label>
-          <label><input type="radio" name="binding" value="short"> 短辺とじ</label>
+        <div class="field">
+          <label for="title">題（任意。表のページの上に小さく）</label>
+          <input type="text" id="title" maxlength="40" placeholder="例：英単語 1 学期">
         </div>
-        <p class="hint">プリンターの両面の設定と同じものを選びます。倍率は 100%（実際のサイズ）で。</p>
-      </fieldset>
-      <div class="check-grid field">
-        <label class="inline"><input type="checkbox" id="cut" checked> 切る線を入れる（ミシン目つきのカード用紙なら外す）</label>
-        <label class="inline"><input type="checkbox" id="num" checked> カードの角に番号を入れる</label>
-        <label class="inline"><input type="checkbox" id="credit" checked> 紙の下に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
+      </details>
       </div>
-      <div class="field">
-        <label for="title">題（任意。表のページの上に小さく）</label>
-        <input type="text" id="title" maxlength="40" placeholder="例：英単語 1 学期">
-      </div>
-    </details>
+    </div>
 
-    <!-- 4. 保存・書き出し -->
-    <details class="card opt" id="sec-save">
-      <summary>保存・書き出し</summary>
-      <div class="btn-row">
-        <button type="button" id="csv-export" class="btn">CSV に書き出す</button>
-        <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
-        <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_anki">保存したデータをすべて削除（初期状態に戻す）</button>
+    <div class="v3-rest">
+      <div class="v3-opts">
+      <details class="v3-opt" id="sec-save">
+        <summary>保存・書き出し</summary>
+        <div class="btn-row">
+          <button type="button" id="csv-export" class="btn">CSV に書き出す</button>
+          <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
+          <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
+          <button type="button" class="btn" data-reset-storage="gakushu-print_anki">保存したデータをすべて削除（初期状態に戻す）</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json,.csv,text/csv" hidden>
+        <p id="backup-msg" class="small" aria-live="polite"></p>
+        <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>gakushu-print_anki</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+      </details>
       </div>
-      <input type="file" id="backup-file" accept=".json,application/json,.csv,text/csv" hidden>
-      <p id="backup-msg" class="small" aria-live="polite"></p>
-      <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>gakushu-print_anki</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-    </details>
-
-    <p class="small center"><a href="./guide.html">使い方・両面印刷のコツ・よくある質問</a></p>
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">使い方・両面印刷のコツ・よくある質問</a></p>
+      </div>
+    </div>
 
     <!-- 画面でめくる -->
     <section id="scr-play" class="screen play ak-play" hidden aria-label="カードをめくる">
@@ -186,9 +216,16 @@
         <button type="button" class="btn btn-big" id="done-back">カードの入力にもどる</button>
       </div>
     </section>
+
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/gakko/">学校</a></li><!-- yorozu-foot:end -->
@@ -208,6 +245,10 @@
   <script src="../constants.js"></script>
   <script src="./anki.js"></script>
   <script src="../reset-storage.js"></script>
+  <script src="../screen.js"></script>
+  <script src="../screen-v3.js"></script>
+  <script src="../full.js"></script>
+  <script src="../make.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

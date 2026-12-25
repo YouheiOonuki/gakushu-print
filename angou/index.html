@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -43,47 +43,48 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./angou.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
-<body class="tool-page">
+<body class="tool-page make-sub">
 
-  <header class="app-header">
-    <p class="crumb"><a href="../">学習プリントメーカー</a></p>
-    <h1>暗号メーカー</h1>
-    <p class="subtitle">文を暗号にして、暗号文と解読シートを印刷。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.2）: 印刷ボタンが画面の外にあるときだけ上端に出す -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-type"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>印刷する</b></button>
   </div>
 
-  <main class="app-main">
+  <main class="v3-make">
 
-    <!-- data-keep: A2 の定型（登録不要・無料・保存は端末の中だけ） -->
-    <p class="badge" data-keep>登録不要・印刷は無料・文はこの端末のブラウザにだけ保存します</p>
-    <div id="shared-banner" class="notice" role="status" hidden></div>
-    <p id="load-msg" class="notice" role="status" hidden></p>
+    <h1>暗号メーカー</h1>
 
-    <!-- 1. 暗号の 種類 -->
-    <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">暗号の 種類</h2>
-      <div class="types six">
-        <label class="tile"><input type="radio" name="method" value="shift" checked><span class="t-ico" aria-hidden="true">+3</span><span class="t-name">ずらし</span><span class="t-sub">あいうえお順に ずらす</span></label>
-        <label class="tile"><input type="radio" name="method" value="subst"><span class="t-ico" aria-hidden="true">⇄</span><span class="t-name">いれかえ表</span><span class="t-sub">字を べつの字に</span></label>
-        <label class="tile"><input type="radio" name="method" value="pict"><span class="t-ico" aria-hidden="true">◆</span><span class="t-name">え・きごう</span><span class="t-sub">字を マークに</span></label>
-        <label class="tile"><input type="radio" name="method" value="num"><span class="t-ico" aria-hidden="true">12</span><span class="t-name">ばんごう</span><span class="t-sub">あ＝1 … ん＝46</span></label>
-        <label class="tile"><input type="radio" name="method" value="tanuki"><span class="t-ico" aria-hidden="true">た</span><span class="t-name">たぬき</span><span class="t-sub">よけいな字を まぜる</span></label>
-        <label class="tile"><input type="radio" name="method" value="rev"><span class="t-ico" aria-hidden="true">↩</span><span class="t-name">さかさ</span><span class="t-sub">うしろから よむ</span></label>
+    <!-- 面: 出来上がる紙の 1 行・中身・主のボタン 1 つ -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="印刷する紙">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
       </div>
+      <button type="button" class="btn-primary" id="print">印刷する</button>
     </section>
 
-    <!-- 2. 文 -->
-    <section class="card" id="sec-opts" aria-labelledby="h-opts">
-      <h2 id="h-opts">暗号にする文</h2>
-      <div class="field msg-box" id="msg-field">
-        <label for="msg" class="hint">暗号にする文（ひらがな・カタカナ・英字。漢字はひらがなに）</label>
+    <!-- 主な入力: 文と、暗号の種類 -->
+    <div class="v3-set">
+      <div id="shared-banner" class="notice" role="status" hidden></div>
+      <p id="load-msg" class="notice" role="status" hidden></p>
+      <div class="pick msg-box" id="msg-field">
+        <label for="msg">暗号にする文<span class="hint">ひらがな・カタカナ・英字。漢字はひらがなに</span></label>
         <textarea id="msg" rows="3" maxlength="400"></textarea>
         <p class="count" id="msg-count"></p>
       </div>
@@ -91,109 +92,136 @@
         共有された暗号です。もとの文は かくしています。
         <button type="button" class="btn btn-sm" id="msg-show">もとの文を見る・かえる</button>
       </div>
-      <div class="field" id="key-field">
+      <fieldset class="pick">
+        <legend>暗号の 種類</legend>
+        <div class="types">
+          <label class="tile"><input type="radio" name="method" value="shift" checked><span class="t-name">ずらし</span><span class="t-sub">あいうえお順に ずらす</span></label>
+          <label class="tile"><input type="radio" name="method" value="subst"><span class="t-name">いれかえ表</span><span class="t-sub">字を べつの字に</span></label>
+          <label class="tile"><input type="radio" name="method" value="pict"><span class="t-name">え・きごう</span><span class="t-sub">字を マークに</span></label>
+          <label class="tile"><input type="radio" name="method" value="num"><span class="t-name">ばんごう</span><span class="t-sub">あ＝1 … ん＝46</span></label>
+          <label class="tile"><input type="radio" name="method" value="tanuki"><span class="t-name">たぬき</span><span class="t-sub">よけいな字を まぜる</span></label>
+          <label class="tile"><input type="radio" name="method" value="rev"><span class="t-name">さかさ</span><span class="t-sub">うしろから よむ</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 見本。印刷ではこの #sheets がそのまま出る（画面では 1 枚目だけを縮めて見せる） -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">印刷の見本</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
+        <button type="button" class="btn" id="reseed">べつの暗号にする</button>
+        <p class="small">あんごう ばんごう <span id="preview-id"></span></p>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
+      </div>
+      <p class="cipher-line" id="cipher-line" aria-live="polite"></p>
+    </section>
+
+    <!-- 折りたたみの設定。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+      <div id="pv-notes" class="warn-box" role="status" hidden></div>
+      <details class="v3-opt" id="key-field">
+        <summary>ずらす数 <span class="opt-state"></span></summary>
         <div class="key-row">
-          <label for="key">ずらす数</label>
+          <label for="key" class="visually-hidden">ずらす数</label>
           <select id="key"></select>
           <span class="key-ex" id="key-ex"></span>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. 印刷ボタンと見本 -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷とプレビュー</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="reseed" class="btn">べつの暗号にする</button>
-      </div>
-      <p class="cipher-line" id="cipher-line" aria-live="polite"></p>
-      <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <p class="small" id="pv-info"></p>
-      <div id="sheets" class="sheets" aria-label="印刷プレビュー"></div>
-    </section>
-
-    <!-- 4. くわしい設定 -->
-    <details class="card opt" id="sec-more">
-      <summary>くわしい設定: <span class="opt-state" id="more-state"></span></summary>
-      <div class="field">
-        <label for="title">題（任意）</label>
-        <input type="text" id="title" maxlength="24" placeholder="例：ひみつの てがみ／たからの ありか">
-      </div>
-      <div class="grid2">
-        <div class="field"><label for="to">だれへ（任意）</label><input type="text" id="to" maxlength="16" placeholder="例：はなこ"></div>
-        <div class="field"><label for="from">だれから（任意）</label><input type="text" id="from" maxlength="16" placeholder="例：パパ"></div>
-      </div>
-      <fieldset class="field">
-        <legend>印刷する紙</legend>
-        <div class="check-grid">
-          <label class="inline"><input type="checkbox" id="pg-cipher" checked> 暗号文</label>
-          <label class="inline"><input type="checkbox" id="pg-tool" checked> 解読シート（円盤・表）</label>
-          <label class="inline"><input type="checkbox" id="pg-answer" checked> 答え</label>
+      </details>
+      <details class="v3-opt" id="sec-more">
+        <summary>くわしい設定 <span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="title">題（任意）</label>
+          <input type="text" id="title" maxlength="24" placeholder="例：ひみつの てがみ／たからの ありか">
         </div>
-      </fieldset>
-      <div class="check-grid field">
-        <label class="inline"><input type="checkbox" id="hint" checked> 暗号文にヒント（とき方）を書く</label>
-        <label class="inline" id="rev-row"><input type="checkbox" id="rev"> さかさにもする（うしろから よむ）</label>
-        <label class="inline"><input type="checkbox" id="credit" checked> 紙の下に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
+        <div class="grid2">
+          <div class="field"><label for="to">だれへ（任意）</label><input type="text" id="to" maxlength="16" placeholder="例：はなこ"></div>
+          <div class="field"><label for="from">だれから（任意）</label><input type="text" id="from" maxlength="16" placeholder="例：パパ"></div>
+        </div>
+        <fieldset class="field">
+          <legend>印刷する紙</legend>
+          <div class="check-grid">
+            <label class="inline"><input type="checkbox" id="pg-cipher" checked> 暗号文</label>
+            <label class="inline"><input type="checkbox" id="pg-tool" checked> 解読シート（円盤・表）</label>
+            <label class="inline"><input type="checkbox" id="pg-answer" checked> 答え</label>
+          </div>
+        </fieldset>
+        <div class="check-grid field">
+          <label class="inline"><input type="checkbox" id="hint" checked> 暗号文にヒント（とき方）を書く</label>
+          <label class="inline" id="rev-row"><input type="checkbox" id="rev"> さかさにもする（うしろから よむ）</label>
+          <label class="inline"><input type="checkbox" id="credit" checked> 紙の下に「yorozu-craft.com/gakushu-print/print/ で作成」と入れる</label>
+        </div>
+      </details>
+      <details class="v3-opt" id="sec-decode">
+        <summary>暗号を とく（字を入れて もどす）</summary>
+        <p class="hint" id="decode-hint">いまの しかたと かぎで もどします。</p>
+        <label for="decode-in" class="visually-hidden">暗号の文</label>
+        <textarea id="decode-in" rows="2" maxlength="600" placeholder="例：てんへ"></textarea>
+        <p class="decode-out" id="decode-out" aria-live="polite"></p>
+      </details>
       </div>
-    </details>
+    </div>
 
-    <!-- 5. 暗号を とく -->
-    <details class="card opt" id="sec-decode">
-      <summary>暗号を とく（字を入れて もどす）</summary>
-      <p class="hint" id="decode-hint">いまの しかたと かぎで もどします。</p>
-      <label for="decode-in" class="visually-hidden">暗号の文</label>
-      <textarea id="decode-in" rows="2" maxlength="600" placeholder="例：てんへ"></textarea>
-      <p class="decode-out" id="decode-out" aria-live="polite"></p>
-    </details>
-
-    <!-- 6. 共有・バックアップ -->
-    <details class="card opt" id="sec-save">
-      <summary>共有・バックアップ</summary>
-      <div class="btn-row" id="shared-keep-row" hidden>
-        <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
+    <div class="v3-rest">
+      <div class="v3-opts">
+      <details class="v3-opt" id="sec-save">
+        <summary>共有・バックアップ</summary>
+        <div class="btn-row" id="shared-keep-row" hidden>
+          <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
+        </div>
+        <h3 class="sub-h">かぎを共有する</h3>
+        <p class="hint">リンクを開いた人は、同じ解読シートを印刷して暗号をとけます。文はリンクに入りません。</p>
+        <label class="inline field"><input type="checkbox" id="share-msg"> 文（と だれへ・だれから・題）もリンクに入れる</label>
+        <div class="btn-row"><button type="button" id="share" class="btn">共有リンクを作ってコピー</button></div>
+        <label for="share-url" class="visually-hidden">共有リンク</label>
+        <input type="text" id="share-url" class="share-url" readonly hidden>
+        <p id="share-msg-out" class="small" aria-live="polite"></p>
+        <h3 class="sub-h">バックアップ</h3>
+        <div class="btn-row">
+          <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
+          <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
+          <button type="button" class="btn" data-reset-storage="gakushu-print_angou">保存したデータをすべて削除（初期状態に戻す）</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        <p id="backup-msg" class="small" aria-live="polite"></p>
+        <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>gakushu-print_angou</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+      </details>
+      <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-004） -->
+      <details class="about-tool v3-opt" id="about-tool">
+        <summary>使い方・しくみ・注意</summary>
+        <h3>暗号づくりでわかること</h3>
+        <p>文を 6 つの暗号（「ずらし」「いれかえ表」「え・きごう」「ばんごう」「たぬき」「さかさ」）のどれかに直して、暗号文と解読シートを A4 で印刷できます。</p>
+        <h3>使い方の要点</h3>
+        <ul>
+        <li>暗号の種類を選びます。</li>
+        <li>文を入れます（ひらがな・カタカナ・英字）。</li>
+        <li>「印刷する」を押し、暗号文を渡して、解読シートでといてもらいます。</li>
+        </ul>
+        <h3>しくみ</h3>
+        <p>紙は A4 たてで、暗号文・解読シート・答え（大人用）の順です。どれを印刷するかは「くわしい設定」で選びます。「ずらし」は、あいうえお順に決まった数ずらす暗号で、ん の次は あ です。解読シートは切って重ねる円盤になります。「ばんごう」は あ＝1 から ん＝46、A＝47 から Z＝72 です。濁点・半濁点・小さい字は、もとの字からはずして、そのままつけます。</p>
+        <h3>注意</h3>
+        <p>遊び用の暗号です。大事な情報を守る用途には使えません。漢字はひらがなにしてください。入力内容はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには、暗号の種類と かぎ だけが入ります。文はチェックしたときだけ入り、受け取った人は読めます。</p>
+        <p>円盤の作り方と暗号のきまりは<a href="./guide.html">暗号づくりの使い方</a>に。</p>
+      </details>
+      <!-- /about-tool -->
       </div>
-      <h3 class="sub-h">かぎを共有する</h3>
-      <p class="hint">リンクを開いた人は、同じ解読シートを印刷して暗号をとけます。文はリンクに入りません。</p>
-      <label class="inline field"><input type="checkbox" id="share-msg"> 文（と だれへ・だれから・題）もリンクに入れる</label>
-      <div class="btn-row"><button type="button" id="share" class="btn">共有リンクを作ってコピー</button></div>
-      <label for="share-url" class="visually-hidden">共有リンク</label>
-      <input type="text" id="share-url" class="share-url" readonly hidden>
-      <p id="share-msg-out" class="small" aria-live="polite"></p>
-      <h3 class="sub-h">バックアップ</h3>
-      <div class="btn-row">
-        <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
-        <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_angou">保存したデータをすべて削除（初期状態に戻す）</button>
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">使い方・暗号の きまり・よくある質問</a></p>
       </div>
-      <input type="file" id="backup-file" accept=".json,application/json" hidden>
-      <p id="backup-msg" class="small" aria-live="polite"></p>
-      <p class="small">入力内容はこの端末のブラウザ（localStorage、キー <code>gakushu-print_angou</code>）にだけ保存され、外部には送信されません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-    </details>
+    </div>
 
-    <!-- about-tool: 道具の説明（使い方ページの要約。yorozu-plans QUEUE Q-004） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>使い方・しくみ・注意</summary>
-      <h3>暗号づくりでわかること</h3>
-      <p>文を 6 つの暗号（「ずらし」「いれかえ表」「え・きごう」「ばんごう」「たぬき」「さかさ」）のどれかに直して、暗号文と解読シートを A4 で印刷できます。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-      <li>暗号の種類を選びます。</li>
-      <li>文を入れます（ひらがな・カタカナ・英字）。</li>
-      <li>「印刷する・PDF に保存」を押し、暗号文を渡して、解読シートでといてもらいます。</li>
-      </ul>
-      <h3>しくみ</h3>
-      <p>紙は A4 たてで、暗号文・解読シート・答え（大人用）の順です。どれを印刷するかは「くわしい設定」で選びます。「ずらし」は、あいうえお順に決まった数ずらす暗号で、ん の次は あ です。解読シートは切って重ねる円盤になります。「ばんごう」は あ＝1 から ん＝46、A＝47 から Z＝72 です。濁点・半濁点・小さい字は、もとの字からはずして、そのままつけます。</p>
-      <h3>注意</h3>
-      <p>遊び用の暗号です。大事な情報を守る用途には使えません。漢字はひらがなにしてください。入力内容はこの端末のブラウザにだけ保存され、外部には送信されません。共有リンクには、暗号の種類と かぎ だけが入ります。文はチェックしたときだけ入り、受け取った人は読めます。</p>
-      <p>円盤の作り方と暗号のきまりは<a href="./guide.html">暗号づくりの使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-    <p class="small center"><a href="./guide.html">使い方・暗号の きまり・よくある質問</a></p>
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/gakko/">学校</a></li><!-- yorozu-foot:end -->
@@ -213,6 +241,10 @@
   <script src="./cipher.js"></script>
   <script src="./sheets.js"></script>
   <script src="../reset-storage.js"></script>
+  <script src="../screen.js"></script>
+  <script src="../screen-v3.js"></script>
+  <script src="../full.js"></script>
+  <script src="../make.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
