@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,61 +46,96 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <!-- 英語版（README「ツールを追加するとき」23）。日本語版と同じ calc.js・sheets.js・main.js を使い、文言は text.js の en。
      出す種類はこのページの「種類」のラジオ（なぞり書き・漢字・原稿用紙。漢字は字だけで、読み・意味・筆順は出さない＝D81）、用紙は A4／レター。保存のキーは gakushu-print_en_… -->
-<body class="tool-page maker-top">
+<body class="tool-page">
 
-  <header class="app-header">
-    <h1>Hiragana &amp; Katakana Practice Sheets <span lang="ja">ひらがな・カタカナ</span></h1>
-    <p class="subtitle">Printable kana tracing sheets with romaji, kanji by school grade, and genkouyoushi grid paper. Print on A4 or US Letter, or save as PDF.</p>
-    <p class="lang-switch"><a href="../" hreflang="ja" lang="ja">日本語</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-type"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">Print</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>Print</b></button>
   </div>
 
-  <main class="app-main">
+  <main class="v3-make">
 
-    <!-- data-keep: A2 の定型（登録不要・無料・保存は端末の中だけ） -->
-    <p class="badge" data-keep>Free, no sign-up. Settings are saved only in this browser.</p>
+    <h1>Hiragana &amp; Katakana Practice Sheets <span lang="ja">ひらがな・カタカナ</span></h1>
 
-    <div id="shared-banner" class="notice" role="status" hidden></div>
-    <p id="load-msg" class="notice" role="status" hidden></p>
+    <!-- 面: 出来上がる紙の 1 行・中身・主のボタン 1 つ。問題番号は開くたびに替わるので入れない -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="Pages to print">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
+      </div>
+      <button type="button" class="btn-primary" id="print">Print</button>
+    </section>
 
-    <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">Sheet type</h2>
-      <div class="types">
-        <label class="tile"><input type="radio" name="type" value="kana" data-k="type" checked><span class="t-ico" aria-hidden="true" lang="ja">あ</span><span class="t-name">Kana tracing</span><span class="t-sub">hiragana, katakana</span></label>
-        <label class="tile"><input type="radio" name="type" value="kanji" data-k="type"><span class="t-ico" aria-hidden="true" lang="ja">字</span><span class="t-name">Kanji practice</span><span class="t-sub">grades 1–6</span></label>
-        <label class="tile"><input type="radio" name="type" value="genko" data-k="type"><span class="t-ico" aria-hidden="true">▦</span><span class="t-name">Genkouyoushi &amp; grids</span><span class="t-sub">blank writing paper</span></label>
+    <!-- 主な入力: 種類と、種類ごとに 1 つ -->
+    <div class="v3-set">
+      <!-- 共有リンクで開いたときだけ出す。文言は text.js（main.js が入れる） -->
+      <div id="shared-banner" class="notice" role="status" hidden></div>
+      <p id="load-msg" class="notice" role="status" hidden></p>
+      <fieldset class="pick">
+        <legend>Sheet type</legend>
+        <div class="types">
+          <label class="tile"><input type="radio" name="type" value="kana" data-k="type" checked><span class="t-name">Kana tracing</span><span class="t-sub">hiragana, katakana</span></label>
+          <label class="tile"><input type="radio" name="type" value="kanji" data-k="type"><span class="t-name">Kanji practice</span><span class="t-sub">grades 1–6</span></label>
+          <label class="tile"><input type="radio" name="type" value="genko" data-k="type"><span class="t-name">Genkou&shy;youshi &amp; grids</span><span class="t-sub">blank writing paper</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="kana">
+        <legend>Script</legend>
+        <div class="seg">
+          <label><input type="radio" name="kana-script" value="hira" data-k="kana.script" checked> Hiragana</label>
+          <label><input type="radio" name="kana-script" value="kata" data-k="kana.script"> Katakana</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="kanji" hidden>
+        <legend>Grade</legend>
+        <div class="field">
+          <label for="kanji-grade" class="visually-hidden">Grade</label>
+          <select class="wide" id="kanji-grade" data-k="kanji.grade" data-t="num">
+            <option value="1">Grade 1 (80 kanji)</option><option value="2">Grade 2 (160 kanji)</option><option value="3">Grade 3 (200 kanji)</option>
+            <option value="4">Grade 4 (202 kanji)</option><option value="5">Grade 5 (193 kanji)</option><option value="6">Grade 6 (191 kanji)</option>
+          </select>
+          <p class="hint">Japanese elementary school grades. Characters only. Readings, meanings and stroke order are not included.</p>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="genko" hidden>
+        <legend>Layout</legend>
+        <div class="seg">
+          <label><input type="radio" name="genko-layout" value="v" data-k="genko.layout" checked> 400 squares, vertical</label>
+          <label><input type="radio" name="genko-layout" value="h" data-k="genko.layout"> 400 squares, horizontal</label>
+          <label><input type="radio" name="genko-layout" value="grid" data-k="genko.layout"> Practice grid</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 見本。印刷ではこの #sheets がそのまま出る（画面では 1 枚目だけを縮めて見せる） -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">Preview</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">See all pages</button>
+        <button type="button" class="btn" id="reseed">Shuffle again</button>
+        <p class="small" id="preview-seed">Sheet number <span id="preview-id"></span></p>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
       </div>
     </section>
 
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">Print preview</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">Print / Save as PDF</button>
-        <button type="button" id="reseed" class="btn" hidden>Shuffle again</button>
-      </div>
-      <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <div id="sheets" class="sheets" aria-label="Pages to print"></div>
-    </section>
-
-    <section class="card" id="sec-opts" aria-labelledby="h-opts">
-      <h2 id="h-opts" class="visually-hidden">Options</h2>
-
-      <div class="panel" data-panel="kana">
-        <fieldset class="field">
-          <legend>Script</legend>
-          <div class="seg">
-            <label><input type="radio" name="kana-script" value="hira" data-k="kana.script" checked> Hiragana</label>
-            <label><input type="radio" name="kana-script" value="kata" data-k="kana.script"> Katakana</label>
-          </div>
-        </fieldset>
+    <!-- 折りたたみの設定（種類ごと → 共通）。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+      <details class="v3-opt" id="opt-kana-chars" data-panel="kana">
+        <summary>Characters <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>Practice</legend>
           <div class="seg">
@@ -117,36 +152,26 @@
           <textarea id="kana-words" data-k="kana.words" rows="3" placeholder="さくら ねこ" lang="ja"></textarea>
           <div class="report" id="kana-report" aria-live="polite"></div>
         </div>
-        <details class="field custom more" data-more="kana">
-          <summary>More settings<span class="more-state" id="more-kana"></span></summary>
-          <label class="inline field" id="kana-romaji-box"><input type="checkbox" data-k="kana.romaji" data-t="bool" checked> Romaji on the model character</label>
-          <fieldset class="field">
-            <legend>Square size</legend>
-            <div class="seg">
-              <label><input type="radio" name="kana-size" value="L" data-k="kana.size" checked> Large (20 mm)</label>
-              <label><input type="radio" name="kana-size" value="M" data-k="kana.size"> Medium (15 mm)</label>
-              <label><input type="radio" name="kana-size" value="S" data-k="kana.size"> Small (12 mm)</label>
-            </div>
-          </fieldset>
-        </details>
-      </div>
-
-      <div class="panel" data-panel="kanji" hidden>
-        <div class="field">
-          <label for="kanji-grade">Grade (Japanese elementary school). Characters only. Readings, meanings and stroke order are not included.</label>
-          <select id="kanji-grade" data-k="kanji.grade" data-t="num">
-            <option value="1">Grade 1 (80 kanji)</option><option value="2">Grade 2 (160 kanji)</option><option value="3">Grade 3 (200 kanji)</option>
-            <option value="4">Grade 4 (202 kanji)</option><option value="5">Grade 5 (193 kanji)</option><option value="6">Grade 6 (191 kanji)</option>
-          </select>
-        </div>
+      </details>
+      <details class="v3-opt" id="opt-kana-size" data-panel="kana">
+        <summary>Squares <span class="opt-state"></span></summary>
+        <label class="inline field" id="kana-romaji-box"><input type="checkbox" data-k="kana.romaji" data-t="bool" checked> Romaji on the model character</label>
         <fieldset class="field">
-          <legend>Which kanji</legend>
+          <legend>Square size</legend>
           <div class="seg">
-            <label><input type="radio" name="kanji-source" value="order" data-k="kanji.source" checked> In list order</label>
-            <label><input type="radio" name="kanji-source" value="random" data-k="kanji.source"> Random</label>
-            <label><input type="radio" name="kanji-source" value="custom" data-k="kanji.source"> Choose</label>
+            <label><input type="radio" name="kana-size" value="L" data-k="kana.size" checked> Large (20 mm)</label>
+            <label><input type="radio" name="kana-size" value="M" data-k="kana.size"> Medium (15 mm)</label>
+            <label><input type="radio" name="kana-size" value="S" data-k="kana.size"> Small (12 mm)</label>
           </div>
         </fieldset>
+      </details>
+      <details class="v3-opt" id="opt-kanji-chars" data-panel="kanji" hidden>
+        <summary>Which kanji <span class="opt-state"></span></summary>
+        <div class="seg field" role="group" aria-label="Which kanji">
+          <label><input type="radio" name="kanji-source" value="order" data-k="kanji.source" checked> In list order</label>
+          <label><input type="radio" name="kanji-source" value="random" data-k="kanji.source"> Random</label>
+          <label><input type="radio" name="kanji-source" value="custom" data-k="kanji.source"> Choose</label>
+        </div>
         <div class="field" id="kanji-start-box">
           <label for="kanji-start">Start from kanji number</label>
           <input type="number" id="kanji-start" data-k="kanji.start" data-t="num" min="1" max="202" value="1" inputmode="numeric">
@@ -158,108 +183,114 @@
           <div class="report" id="kanji-report" aria-live="polite"></div>
           <div class="kanji-pick" id="kanji-pick" role="group" aria-label="Kanji for this grade (tap to choose)" lang="ja"></div>
         </div>
+      </details>
+      <details class="v3-opt" id="opt-kanji-size" data-panel="kanji" hidden>
+        <summary>Squares and pages <span class="opt-state"></span></summary>
+        <fieldset class="field">
+          <legend>Square size</legend>
+          <div class="seg">
+            <label><input type="radio" name="kanji-size" value="L" data-k="kanji.size" checked> Large (20 mm)</label>
+            <label><input type="radio" name="kanji-size" value="M" data-k="kanji.size"> Medium (15 mm)</label>
+            <label><input type="radio" name="kanji-size" value="S" data-k="kanji.size"> Small (12 mm)</label>
+          </div>
+        </fieldset>
         <div class="field" id="kanji-pages-box">
           <label for="kanji-pages">Pages</label>
           <select id="kanji-pages" data-k="kanji.pages" data-t="num" class="pages-select"><option value="1">1 page</option></select>
         </div>
-        <details class="field custom more" data-more="kanji">
-          <summary>More settings<span class="more-state" id="more-kanji"></span></summary>
-          <fieldset class="field">
-            <legend>Square size</legend>
-            <div class="seg">
-              <label><input type="radio" name="kanji-size" value="L" data-k="kanji.size" checked> Large (20 mm)</label>
-              <label><input type="radio" name="kanji-size" value="M" data-k="kanji.size"> Medium (15 mm)</label>
-              <label><input type="radio" name="kanji-size" value="S" data-k="kanji.size"> Small (12 mm)</label>
-            </div>
-          </fieldset>
-        </details>
-      </div>
-
-      <div class="panel" data-panel="genko" hidden>
-        <fieldset class="field">
-          <legend>Layout</legend>
-          <div class="seg">
-            <label><input type="radio" name="genko-layout" value="v" data-k="genko.layout" checked> 400 squares, vertical</label>
-            <label><input type="radio" name="genko-layout" value="h" data-k="genko.layout"> 400 squares, horizontal</label>
-            <label><input type="radio" name="genko-layout" value="grid" data-k="genko.layout"> Practice grid</label>
-          </div>
-        </fieldset>
-        <div class="grid2" id="genko-grid-box" hidden>
-          <div class="field">
-            <label for="genko-size">Square size</label>
-            <select id="genko-size" data-k="genko.size" data-t="num"><option value="20">20 mm</option><option value="15" selected>15 mm</option><option value="12">12 mm</option><option value="10">10 mm</option></select>
-          </div>
-          <label class="inline field"><input type="checkbox" data-k="genko.guides" data-t="bool" checked> Dotted cross guides</label>
-        </div>
+      </details>
+      <details class="v3-opt" id="opt-genko-grid" data-panel="genko" hidden>
+        <summary>Squares <span class="opt-state"></span></summary>
         <div class="field">
-          <label for="genko-pages">Pages</label>
+          <label for="genko-size">Square size</label>
+          <select id="genko-size" data-k="genko.size" data-t="num"><option value="20">20 mm</option><option value="15" selected>15 mm</option><option value="12">12 mm</option><option value="10">10 mm</option></select>
+        </div>
+        <label class="inline field"><input type="checkbox" data-k="genko.guides" data-t="bool" checked> Dotted cross guides</label>
+      </details>
+      <details class="v3-opt" id="opt-genko-pages" data-panel="genko" hidden>
+        <summary>Pages <span class="opt-state"></span></summary>
+        <div class="field">
+          <label class="visually-hidden" for="genko-pages">Pages</label>
           <select id="genko-pages" data-k="genko.pages" data-t="num" class="pages-select"><option value="1">1 page</option></select>
         </div>
-      </div>
-    </section>
-
-    <details class="card opt" id="sec-common">
-      <summary>Name, date and paper: <span class="opt-state" id="common-state"></span></summary>
-      <fieldset class="field">
-        <legend>Paper</legend>
-        <div class="seg">
-          <label><input type="radio" name="c-paper" value="a4" data-k="common.paper" checked> A4</label>
-          <label><input type="radio" name="c-paper" value="letter" data-k="common.paper"> US Letter</label>
+      </details>
+      <div id="pv-notes" class="warn-box" role="status" hidden></div>
+      <details class="v3-opt" id="opt-common">
+        <summary>Name, date and paper <span class="opt-state"></span></summary>
+        <fieldset class="field">
+          <legend>Paper</legend>
+          <div class="seg">
+            <label><input type="radio" name="c-paper" value="a4" data-k="common.paper" checked> A4</label>
+            <label><input type="radio" name="c-paper" value="letter" data-k="common.paper"> US Letter</label>
+          </div>
+          <p class="hint">Print at 100% (actual size).</p>
+        </fieldset>
+        <div class="field">
+          <label for="c-name">Name (optional)</label>
+          <input type="text" id="c-name" data-k="common.name" maxlength="20" placeholder="e.g. Emma">
         </div>
-        <p class="hint">Print at 100% (actual size).</p>
-      </fieldset>
-      <div class="field">
-        <label for="c-name">Name (optional)</label>
-        <input type="text" id="c-name" data-k="common.name" maxlength="20" placeholder="e.g. Emma">
+        <div class="check-grid field">
+          <label class="inline"><input type="checkbox" data-k="common.nameTrace" data-t="bool" checked> Name in light gray, for tracing</label>
+          <label class="inline"><input type="checkbox" data-k="common.showName" data-t="bool" checked> Name line</label>
+          <label class="inline"><input type="checkbox" data-k="common.showDate" data-t="bool" checked> Date line</label>
+        </div>
+        <label class="inline field"><input type="checkbox" data-k="common.credit" data-t="bool" checked> Print "Made at yorozu-craft.com/gakushu-print/print/" small at the bottom</label>
+      </details>
       </div>
-      <div class="check-grid field">
-        <label class="inline"><input type="checkbox" data-k="common.nameTrace" data-t="bool" checked> Name in light gray, for tracing</label>
-        <label class="inline"><input type="checkbox" data-k="common.showName" data-t="bool" checked> Name line</label>
-        <label class="inline"><input type="checkbox" data-k="common.showDate" data-t="bool" checked> Date line</label>
-      </div>
-      <label class="inline field"><input type="checkbox" data-k="common.credit" data-t="bool" checked> Print "Made at yorozu-craft.com/gakushu-print/print/" small at the bottom</label>
-    </details>
+    </div>
 
-    <details class="card opt" id="sec-save">
-      <summary>Share, saved settings and backup</summary>
-      <div class="btn-row" id="shared-keep-row" hidden>
-        <button type="button" id="shared-keep" class="btn">Keep these settings</button>
-      </div>
-      <h3 class="sub-h">Share the same sheets</h3>
-      <p class="hint">Anyone who opens the link can print the same sheets.</p>
-      <label class="inline field"><input type="checkbox" id="share-name"> Include the name</label>
-      <div class="btn-row">
-        <button type="button" id="share" class="btn">Copy a share link</button>
-      </div>
-      <label for="share-url" class="visually-hidden">Share link</label>
-      <input type="text" id="share-url" class="share-url" readonly hidden>
-      <p id="share-msg" class="small" aria-live="polite"></p>
+    <div class="v3-rest">
+      <div class="v3-opts">
+      <details class="v3-opt" id="sec-save">
+        <summary>Share, saved settings and backup</summary>
+        <div class="btn-row" id="shared-keep-row" hidden>
+          <button type="button" id="shared-keep" class="btn">Keep these settings</button>
+        </div>
+        <h3 class="sub-h">Share the same sheets</h3>
+        <p class="hint">Anyone who opens the link can print the same sheets.</p>
+        <label class="inline field"><input type="checkbox" id="share-name"> Include the name</label>
+        <div class="btn-row">
+          <button type="button" id="share" class="btn">Copy a share link</button>
+        </div>
+        <label for="share-url" class="visually-hidden">Share link</label>
+        <input type="text" id="share-url" class="share-url" readonly hidden>
+        <p id="share-msg" class="small" aria-live="polite"></p>
 
-      <h3 class="sub-h">Saved settings</h3>
-      <div class="inline-row">
-        <label for="preset-name" class="visually-hidden">Name for these settings</label>
-        <input type="text" id="preset-name" maxlength="30" placeholder="e.g. Katakana, small">
-        <button type="button" id="preset-save" class="btn">Save current settings</button>
+        <h3 class="sub-h">Saved settings</h3>
+        <div class="inline-row">
+          <label for="preset-name" class="visually-hidden">Name for these settings</label>
+          <input type="text" id="preset-name" maxlength="30" placeholder="e.g. Katakana, small">
+          <button type="button" id="preset-save" class="btn">Save current settings</button>
+        </div>
+        <ul id="presets" class="preset-list"></ul>
+        <p id="preset-msg" class="small" aria-live="polite"></p>
+
+        <h3 class="sub-h">Backup</h3>
+        <div class="btn-row">
+          <button type="button" id="backup-export" class="btn">Save to a file</button>
+          <button type="button" id="backup-import" class="btn">Load from a file</button>
+          <button type="button" class="btn" data-reset-storage="gakushu-print_en_">Delete everything saved (reset)</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        <p id="backup-msg" class="small" aria-live="polite"></p>
+        <p class="small">Settings are saved only in this browser and are never sent anywhere.</p>
+      </details>
       </div>
-      <ul id="presets" class="preset-list"></ul>
-      <p id="preset-msg" class="small" aria-live="polite"></p>
-
-      <h3 class="sub-h">Backup</h3>
-      <div class="btn-row">
-        <button type="button" id="backup-export" class="btn">Save to a file</button>
-        <button type="button" id="backup-import" class="btn">Load from a file</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_en_">Delete everything saved (reset)</button>
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">Guide, romaji chart and FAQ</a></p>
+        <p class="small translation-note">This is an English translation of the <a href="../" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
       </div>
-      <input type="file" id="backup-file" accept=".json,application/json" hidden>
-      <p id="backup-msg" class="small" aria-live="polite"></p>
-    </details>
+    </div>
 
-    <p class="small center"><a href="./guide.html">Guide, romaji chart and FAQ</a></p>
-
-    <p class="small translation-note">This is an English translation of the <a href="../" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">Actual size</button><button type="button" class="btn" id="full-close">Close</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="Pages to print"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../en/">yorozu-craft</a></li>
@@ -278,6 +309,9 @@
   <script src="../calc.js"></script>
   <script src="../sheets.js"></script>
   <script src="../reset-storage.js"></script>
+  <script src="../screen.js"></script>
+  <script src="../screen-v3.js"></script>
+  <script src="../full.js"></script>
   <script src="../main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

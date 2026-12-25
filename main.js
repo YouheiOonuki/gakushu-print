@@ -151,7 +151,7 @@
       } else s.textContent = state.kana.script === 'kata' && k !== 'small' ? C.toKata(label.replace('行', '')) + '行' : label;
     });
     // 原稿用紙（ますの大きさ・十字の線は練習用のマス目だけ）
-    hide('genko-grid-box', state.genko.layout !== 'grid');
+    hide('opt-genko-grid', state.type !== 'genko' || state.genko.layout !== 'grid');
     // 漢字
     hide('kanji-start-box', state.kanji.source !== 'order');
     hide('kanji-custom-box', state.kanji.source !== 'custom');
@@ -170,43 +170,14 @@
     if ($('answers-note')) $('answers-note').textContent = hasAns ? T.answersNote : T.answersNone;
     // 用紙: 印刷の用紙の大きさ（@page）をプリントに合わせる。A4 は style.css のまま
     pageStyle.textContent = state.common.paper === 'letter' ? '@page { size: letter portrait; margin: 0; }' : '';
-    updateSummaries(hasAns);
   }
 
-  // --- 折りたたみの summary に今の設定を出す（SCREEN.md 1.2 の 6。開いた状態は保存しない） ---
   var pageStyle = document.createElement('style');
   document.head.appendChild(pageStyle);
-  function setText(id, t) { var e = $(id); if (e && e.textContent !== t) e.textContent = t; }
-  function updateSummaries(hasAns) {
-    setText('more-arith', T.moreArith(state.arith.style === 'tate', state.arith.pages, state.arith.count));
-    setText('more-clock', T.moreClock(state.clock.guide));
-    setText('more-kanji', T.moreSize(state.kanji.size));
-    setText('more-kana', T.moreKana(state.kana.size, state.kana.romaji));
-    setText('more-hyaku', T.moreHand(state.hyaku.hand));
-    setText('more-romaji', ': ' + T.pages(state.romaji.pages));
-    setText('common-state', T.commonState(state.common, hasAns, T.paperNames[state.common.paper]));
-    setText('fixbar-type', TYPE_NAMES[state.type]);
-  }
 
-  // --- 固定バー（SCREEN.md 1.2・D59）: 種類や設定を選んだあと、印刷ボタンが画面の外にあるときだけ上端に「印刷する」 ---
-  // 読み込み時は hidden（位置は fixed なのでレイアウトはずれない）。スクリーンリーダーには最初に出たときの 1 回だけ読ませる
-  var barReady = false, printInView = true, barAnnounced = false;
-  function updateBar() {
-    var show = barReady && !printInView;
-    if (show && !barAnnounced) {
-      barAnnounced = true;
-      setTimeout(function () { $('fixbar').setAttribute('aria-live', 'off'); }, 1000);
-    }
-    $('fixbar').hidden = !show;
-  }
-  if ('IntersectionObserver' in window) {
-    // バーの高さ（44px＋下の線 1px）の分だけ上を狭めて、バーに隠れている印刷ボタンは「画面の外」とみなす
-    new IntersectionObserver(function (es) {
-      printInView = es[es.length - 1].isIntersecting;
-      updateBar();
-    }, { rootMargin: '-45px 0px 0px 0px' }).observe($('print-row'));
-  }
-  on('fixbar-print', 'click', function () { $('print').click(); });
+  window.FullView({ width: function () { return state.common.paper === 'letter' ? 215.9 : 210; }, fit: T.fullFit, actual: T.fullActual });
+  // 面が画面の外にある間、上端に「印刷する」の 1 行（SCREEN.md 1.1「v3 の頁」）
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'print', jump: 'result-card', text: 'fixbar-text', onClick: function () { $('print').click(); } });
 
   // --- 入れたい問題・言葉・漢字の読み取り結果 ---
   function reportList(errors) {
@@ -248,31 +219,30 @@
   }
 
   // --- 見本（＝印刷されるページ） ---
-  var lastRender = null;
   function render() {
     var wb = C.buildWorkbook(state, KANJI, LANG);
-    var r = S.render(wb, state, LANG);
+    var r = S.render(wb, state, LANG), face = T.face(state, wb, r);
     $('sheets').innerHTML = r.html;
-    lastRender = r;
-    fitPreview();
-    var paperInfo = T.paperInfo(T.paperNames[state.common.paper]);
-    var info = T.seedInfo(C.seedLabel(state.seed));
-    info += r.answers && r.questions ? T.sheetsQA(r.questions, r.answers) : r.answers ? T.sheetsA(r.answers) : T.sheetsN(r.total);
-    info += paperInfo;
-    var romajiWords = state.type === 'romaji' && state.romaji.source === 'words';
-    if (state.type === 'kana' || state.type === 'genko' || (state.type === 'kanji' && state.kanji.source !== 'random') || (state.type === 'kuku' && state.kuku.order !== 'random') ||
-      (state.type === 'romaji' && !romajiWords)) info = T.sheetsN(r.total) + paperInfo;
-    $('pv-info').textContent = info;
-    $('reseed').hidden = !(state.type === 'arith' || state.type === 'hyaku' || state.type === 'clock' || state.type === 'maze' || romajiWords ||
-      (state.type === 'kuku' && state.kuku.order === 'random') || (state.type === 'kanji' && state.kanji.source === 'random'));
-    var notes = wb.notes.slice();
-    if (!r.total) notes.push(T.noPages);
-    if (state.common.mark && T.markNA && window.Mark) {
+    $('thumbs').innerHTML = r.html;
+    if ($('thumbs').firstChild) $('thumbs').removeChild($('thumbs').firstChild);   // 1 枚目は大きい見本に出ている
+    $('print').disabled = $('btn-full').disabled = !r.total;
+    $('made').textContent = face.made;
+    $('made').setAttribute('data-len', r.total ? '' : 't');
+    $('made-by').textContent = face.by;
+    bar.set(r.total ? face.made : '');
+    $('btn-full').textContent = T.seeAll(r.total);
+    $('preview-info').textContent = r.total ? T.sheetsAll(r.total) : '';
+    if ($('preview-parts')) $('preview-parts').textContent = T.sheetsQA(r.questions, r.answers);
+    // 開くたびに替わる問題だけに、番号と「べつの問題にする」を出す。無い時も場所は残す（下の設定が動かない）
+    $('preview-id').textContent = C.seedLabel(state.seed);
+    ['preview-seed', 'reseed'].forEach(function (id) { $(id).classList.toggle('is-off', !r.seeded); });
+    window.YorozuScreen.detailsSummary(T.states(state, wb));
+    $('pv-notes').hidden = !wb.notes.length;
+    $('pv-notes').textContent = wb.notes.join(' ');
+    if ($('mark-note')) {
       var mk = window.Mark.applicable(state);
-      notes.push(mk.ok ? T.markOn : T.markNA[mk.reason]);
+      $('mark-note').textContent = !state.common.mark ? '' : mk.ok ? T.markOn : T.markNA[mk.reason];
     }
-    $('pv-notes').hidden = !notes.length;
-    $('pv-notes').textContent = notes.join(' ');
     if (state.type === 'kanji' && state.kanji.source === 'order') {
       var all = Array.from(KANJI[state.kanji.grade]);
       var st = Math.min(state.kanji.start, all.length);
@@ -284,19 +254,6 @@
     renderKanjiPicker();
     window.yzUsed?.();
   }
-
-  /** 見本の縮小率（用紙の幅 A4 210mm ≒ 794px・レター 215.9mm ≒ 816px を、見本の枠の幅に合わせる） */
-  function fitPreview() {
-    var box = $('sheets');
-    var w = box.clientWidth;
-    if (!w) return;
-    var pw = state.common.paper === 'letter' ? 816 : 794;
-    // スマホ（幅 480px 以下）は縮尺の上限を 0.26 にして、見本の縦を詰める（SCREEN.md 2 章。印刷の大きさは変えない）
-    var z = Math.min(innerWidth <= 480 ? 0.26 : 1, (w - 4) / pw);
-    box.style.setProperty('--z', String(z));
-    box.style.setProperty('--zs', String(z * 0.3));   // 2 枚目からの小さい見本
-  }
-  addEventListener('resize', fitPreview);
 
   function save() {
     if (sharedMode) return;
@@ -312,8 +269,6 @@
     updateVisibility();
     save();
     render();
-    barReady = true;
-    updateBar();
   }
   var timer = null;
   document.addEventListener('change', function (e) { if (e.target.closest('[data-k]')) onChange(e); });
@@ -419,7 +374,7 @@
       leaveShared();
       writeForm(); updateVisibility(); save(); render();
       $('preset-msg').textContent = T.presetLoaded(p.name);
-      $('sec-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (window.confirm(T.presetConfirmDelete(p.name))) {
       presets = presets.filter(function (x) { return x !== p; });
       store.set('presets', presets);
@@ -474,4 +429,5 @@
   render();
   renderPresets();
   if (!sharedMode) save();
+  document.documentElement.classList.remove('js-loading');
 })();

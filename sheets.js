@@ -381,7 +381,7 @@
     };
     if (mode !== 'a') wb.pages.forEach(function (p) { one(p, false); q++; });
     if (mode !== 'q') wb.pages.forEach(function (p) { one(p, true); a++; });
-    return { html: out.join(''), questions: q, answers: a, total: q + a, marked: marked };
+    return { html: out.join(''), questions: q, answers: a, total: q + a, marked: marked, seeded: seeded };
   }
 
   var api = { render: render, esc: esc };

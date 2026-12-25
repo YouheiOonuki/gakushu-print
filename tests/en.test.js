@@ -239,7 +239,7 @@ test('英語ページの漢字: 学年の字数が配当表と一致し、読み
   assert.match(guide, /It has 1,026 kanji across grades 1 to 6\./);
   assert.equal(Object.values(K).reduce((n, s) => n + Array.from(s).length, 0), 1026);
   // 漢字の入力欄はすべてある（main.js が id で探す）
-  for (const id of ['kanji-grade', 'kanji-start', 'kanji-start-box', 'kanji-range', 'kanji-custom', 'kanji-custom-box', 'kanji-report', 'kanji-pick', 'kanji-pages', 'kanji-pages-box', 'more-kanji']) {
+  for (const id of ['kanji-grade', 'kanji-start', 'kanji-start-box', 'kanji-range', 'kanji-custom', 'kanji-custom-box', 'kanji-report', 'kanji-pick', 'kanji-pages', 'kanji-pages-box']) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
 });
