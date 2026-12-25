@@ -105,3 +105,38 @@ for (const [name, file, locale, types] of [
     assert.deepEqual(errs, []);
   } finally { await b.close(); }
 });
+
+test('名前が同じ行の右の欄に重なる紙だけ、字を欄の中に縮める。重ならない紙の字は変えない（日英）', { skip: !hasPw && 'playwright が無い' }, async () => {
+  const b = await require('playwright').chromium.launch();
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await p.route(/^https?:/, (r) => r.abort());
+    const seen = { small: 0, same: 0 };
+    for (const [file, types] of [['index.html', ['arith', 'kuku', 'hyaku', 'clock', 'kana', 'kanji', 'maze', 'romaji']], ['en/index.html', ['kana', 'kanji', 'genko']]]) {
+      await p.goto(urlOf(file));
+      for (const type of types) for (const n of [3, 9, 10, 11, 12, 20]) for (const showDate of [true, false]) for (const showScore of [true, false]) {
+        const r = await p.evaluate(([type, name, showDate, showScore]) => {
+          const st = Calc.normalizeState({ type, common: { name, showName: true, showDate, showScore } });
+          localStorage.setItem('gakushu-print_' + (document.documentElement.lang === 'en' ? 'en_' : '') + 'settings', JSON.stringify(st));
+          return st.common.name;
+        }, [type, 'あ'.repeat(n), showDate, showScore]);
+        assert.equal(r.length, n);
+        await p.reload();
+        const out = await p.evaluate(() => [...document.querySelectorAll('#sheets .f-name')].map((f) => {
+          const e = f.querySelector('.name-trace, .name-dark'), x = f.nextElementSibling, own = e.style.fontSize;
+          const over = () => { const a = e.getBoundingClientRect(), c = x && x.getBoundingClientRect(); return !!c && c.top < a.bottom && c.left > a.left && a.right > c.left; };
+          const now = over();
+          e.style.fontSize = '';
+          return { own, now, plain: over() };
+        }));
+        assert.ok(out.length, type);
+        for (const o of out) {
+          const at = [file, type, n, showDate, showScore].join(' ');
+          assert.equal(o.now, false, at);
+          if (n < 12) { assert.equal(!!o.own, o.plain, at); seen[o.plain ? 'small' : 'same']++; }
+        }
+      }
+    }
+    assert.ok(seen.small && seen.same, JSON.stringify(seen));
+  } finally { await b.close(); }
+});

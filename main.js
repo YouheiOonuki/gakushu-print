@@ -219,11 +219,23 @@
   }
 
   // --- 見本（＝印刷されるページ） ---
+  // 名前が同じ行の右の欄（日付・せいかい）に重なる紙だけ、字を名前の欄（52 mm、字は 49 mm まで）に収める。並ぶかは題の長さで決まるので、組んだ後に測る
+  function fitNames() {
+    var hit = [];
+    $('sheets').querySelectorAll('.f-name').forEach(function (f) {
+      var name = f.querySelector('.name-trace, .name-dark'), next = f.nextElementSibling;
+      if (!name || !next) return;
+      var n = name.getBoundingClientRect(), x = next.getBoundingClientRect();
+      if (x.top < n.bottom && x.left > n.left && n.right > x.left) hit.push([name, 16 * f.querySelector('.box').getBoundingClientRect().width * 49 / 52 / n.width]);
+    });
+    hit.forEach(function (h) { h[0].style.fontSize = h[1].toFixed(2) + 'pt'; });
+  }
   function render() {
     var wb = C.buildWorkbook(state, KANJI, LANG);
     var r = S.render(wb, state, LANG), face = T.face(state, wb, r);
     $('sheets').innerHTML = r.html;
-    $('thumbs').innerHTML = r.html;
+    fitNames();
+    $('thumbs').innerHTML = $('sheets').innerHTML;
     if ($('thumbs').firstChild) $('thumbs').removeChild($('thumbs').firstChild);   // 1 枚目は大きい見本に出ている
     $('print').disabled = $('btn-full').disabled = !r.total;
     $('made').textContent = face.made;
