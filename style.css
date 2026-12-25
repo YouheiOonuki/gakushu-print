@@ -214,8 +214,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) .app-header { text-align: center; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
 :where(html:not([data-skin="base"])) .app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
 :where(html:not([data-skin="base"])) .app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
-.lang-switch { font-size: var(--fs-s); margin-top: var(--sp-1); }
-.lang-switch a { display: inline-flex; align-items: center; min-height: var(--tap); }
 /* レイアウト */
 :where(html:not([data-skin="base"])) .app-main { max-width: 720px; margin: 0 auto; padding: var(--sp-4); }
 :where(html:not([data-skin="base"])) .card { margin-bottom: var(--sp-4); }
@@ -264,10 +262,6 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .t-ico { grid-row: 1 / span 2; font-size: var(--fs-l); text-align: center; color: var(--accent); font-weight: 700; }
 .t-name { font-weight: 700; font-size: var(--fs-s); line-height: 1.3; }
 .t-sub { font-size: var(--fs-s); color: var(--muted); line-height: 1.3; }
-/* 補足の説明（WRITING.md の画面の字数に入れないよう、折りたたむ） */
-/* 下の欄（漢字の「何番目の字から」の input）との間も 8 px（yorozu-plans QUEUE Q-609） */
-.hint-more { margin: var(--sp-2) 0 var(--sp-2); }
-.hint-more > summary { font-size: var(--fs-s); color: var(--muted); font-weight: 400; }
 /* 入れたい問題 */
 .custom summary { color: var(--accent); }
 .custom[open] summary { margin-bottom: var(--sp-2); }
@@ -287,8 +281,6 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 :where(html:not([data-skin="base"])) details.card.opt > summary { min-height: var(--tap); padding: var(--sp-3) 0; color: var(--accent); }
 :where(html:not([data-skin="base"])) details.card.opt[open] { padding-bottom: var(--sp-4); }
 :where(html:not([data-skin="base"])) details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-4); }
-/* 並ぶ折りたたみの間 8 px（閉じた時の summary どうしの間。yorozu-plans QUEUE Q-589） */
-.panel > details.custom { margin-bottom: var(--sp-2); }
 .custom > summary > .more-state { margin-left: var(--sp-1); }
 /* 固定バー（SCREEN.md 0 章の 3・D59）: 上端に 1 行、高さ 44px＋下の線 1px。下端は AdSense のアンカー広告が使う */
 .fixbar {
@@ -299,18 +291,6 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .fixbar-type { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fixbar .btn { flex: none; }
 #sec-preview { scroll-margin-top: 56px; }
-/* スマホの 1 画面目に紙を入れる（Q-337。目印: 390×844 で紙の上端 744 px 以下）。トップの index.html だけ（body.maker-top）。字の大きさは変えない */
-@media (max-width: 599px) {
-  .maker-top .app-header { padding-block: var(--sp-2); }
-  .maker-top .app-header h1 { line-height: 1.3; }
-  .maker-top .app-header .subtitle, .maker-top .badge, .maker-top #pv-info { line-height: 1.4; }
-  .maker-top .app-main { padding-top: var(--sp-2); }
-  .maker-top .badge { padding-block: var(--sp-1); margin-bottom: var(--sp-2); }
-  .maker-top #sec-type, .maker-top #sec-preview { padding-block: var(--sp-3); }
-  .maker-top #sec-type h2 { margin-bottom: var(--sp-2); }
-  /* 字の列を 7 字が 1 行に入る幅に（右の余白 12→8・絵との間 8→4）。押す所は 44 px 以上・間 8 px のまま */
-  .maker-top .tile { padding: var(--sp-1) var(--sp-2); column-gap: var(--sp-1); }
-}
 /* ボタン（主は .btn-primary、ほかは .btn。色と線は皮が持つ） */
 :where(html:not([data-skin="base"])) .btn-sm { padding: 0 var(--sp-3); font-size: var(--fs-s); }
 :where(html:not([data-skin="base"])) .btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-2) 0; }
@@ -531,6 +511,82 @@ output#tap-hint { font-size: var(--fs-m); font-weight: 400; }
 .mz-path { fill: none; stroke: #c0392b; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
 .mz-lbl { font-size: 5.5px; font-weight: 700; fill: #222; font-family: inherit; }
 .mz-lbl.end { text-anchor: end; }
+
+/* ===========================
+   作る画面（v3。index.html・en/index.html の main.v3-make。形は skin-v3.css）
+   =========================== */
+:is(.v3-make, .full) .sheet { font-size: 1rem; word-break: normal; overflow-wrap: normal; }   /* 紙の組みを、画面の皮の字の大きさ・折り方で変えない */
+.v3-make .v3-set select.wide { max-width: none; }
+.v3-make .v3-opts > .warn-box { margin: var(--sp-3) 0; }
+@media screen {
+  html .v3-make .v3-fold .v3-opt > summary { padding-block: 4px; }   /* 名前や今の状態が 2 行になっても、見出しの高さが変わらない */
+  .v3-make .v3-fold .opt-state { line-height: 1.3; }
+  .v3-make .v3-set .notice { margin-bottom: var(--sp-4); }
+  .v3-make .pick { margin-bottom: var(--sp-4); }
+  .v3-make .pick legend { font-size: 18px; margin-bottom: var(--sp-2); }
+  .v3-make .types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:lang(en) .v3-make .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v3-make .tile { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; text-align: center; min-height: 60px; padding: var(--sp-1); border-width: 2px; }
+  .v3-make .t-name { font-size: 16px; }
+  .v3-make :is(.seg, .chips) label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: inherit; }   /* 太さは替えない（折り返しが替わって、押した所が動くため） */
+  .v3-make .v3-set :is(.chips, .field, .btn-row) { margin-bottom: 0; }
+  .v3-make .tile:has(input:checked) { background: var(--accent); color: var(--on-accent); }
+  .v3-make .tile:has(input:checked) .t-sub { color: inherit; }
+  html .v3-make .v3-sample > h2 { font-size: 18px; margin-bottom: var(--sp-3); }
+  /* 見本: 印刷する紙の 1 枚目を縮めた物。幅 390 で高さ 240px（297mm ＝ 1122.5px）。原寸は dialog.full */
+  .v3-sample { --paper-h: 240; }
+  .v3-make .v3-sample { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sp-4); align-items: start; align-content: start; }
+  .v3-sample > h2 { grid-column: 1 / -1; }
+  .v3-make .sheets { --z: calc(var(--paper-h) / 1122.5); width: calc(var(--paper-h) * 210px / 297); height: calc(var(--paper-h) * 1px); min-height: 0; margin: 0; overflow: hidden; cursor: zoom-in; }
+  .v3-make .sheets:has(.paper-letter) { --z: calc(var(--paper-h) / 1056); width: calc(var(--paper-h) * 215.9px / 279.4); }   /* 279.4mm ＝ 1056px */
+  .v3-make .sheets:empty { cursor: default; }
+  .v3-make .sheets .sheet { margin: 0; box-shadow: none; border: 1px solid var(--border); }
+  .v3-make .sheets .sheet + .sheet { display: none; }
+  .sample-side { display: grid; gap: var(--sp-2); justify-items: start; }
+  .sample-side .small { margin: 0; line-height: 1.4; }
+  .sample-side .small { min-height: 1.4em; }
+  .sample-side .small span { display: block; white-space: nowrap; }
+  .is-off { visibility: hidden; }
+  .sample-side .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--sp-3); font-size: 16px; text-decoration: none; }
+  .thumbs { display: none; }
+  .thumbs .sheet.paper-letter { zoom: calc(118 / 1056); }
+  .thumbs .sheet { zoom: calc(118 / 1122.5); border: 1px solid var(--border); cursor: zoom-in; }
+  .sample-n { font-size: 22px; font-weight: 700; line-height: 1.4; min-height: 1.4em; }
+}
+/* 狭い幅: 見本の 1 枚目の全体を、最初の画面に入れる */
+@media screen and (max-width: 799.98px) {
+  .v3-make .pick { margin-bottom: var(--sp-3); }
+  .v3-make .tile { min-height: 52px; padding: 0; }
+  .v3-make .t-name { font-size: 15px; }
+  html:lang(en) .v3-make .t-name { font-size: 14px; }
+  .v3-make .t-sub { display: none; }
+  .v3-make .pick[data-panel="arith"] legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .v3-sample > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media screen and (max-width: 379.98px) {
+  html .v3-make .v3-say2 { min-height: 96px; }   /* 条件の行が 2 行になっても、下の欄が動かない */
+  .v3-make .t-name { font-size: 14px; }
+  .sample-side > :is(p, #btn-full) { flex-basis: 100%; }   /* 字の長さが替わっても、並びの行の数が変わらない */
+}
+/* 見本の横にボタンが入らない幅では、下に並べる */
+@media screen and (max-width: 379.98px), screen and (min-width: 800px) and (max-width: 1239.98px) {
+  .sample-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+  .sample-side .small span { display: inline; }
+}
+@media screen and (min-width: 800px) { .v3-sample { --paper-h: 400; } }
+@media screen and (min-width: 1240px) { .v3-sample { --paper-h: 480; } }
+/* 2 枚目からの小さい絵 */
+@media screen and (min-width: 800px) { .thumbs { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; margin-top: var(--sp-2); } }
+/* 紙を全部見せる画面。はじめは幅に合わせ（--fit）、.is-actual で原寸 */
+.full { width: 100%; max-width: 900px; height: 100%; max-height: 100%; margin: 0 auto; padding: 0; border: 0; background: var(--bg-2); color: var(--text); }
+.full[open] { display: flex; flex-direction: column; }
+.full::backdrop { background: rgb(0 0 0 / 60%); }
+.full-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); background: var(--bg); font-weight: 700; }
+.full-bar p { margin-right: auto; }
+.full .sheets { flex: 1; min-height: 0; margin: 0; padding: var(--sp-4); overflow: auto; overscroll-behavior: contain; }
+.full .sheets .sheet, .full .sheets .sheet + .sheet { display: flex; zoom: var(--fit, 1); margin: 0 auto 16px; cursor: zoom-in; }
+.full .sheets.is-actual .sheet, .full .sheets.is-actual .sheet + .sheet { zoom: 1; cursor: zoom-out; }
+.full .sheets.is-fit .sheet, .full .sheets.is-fit .sheet + .sheet { cursor: default; }
 
 /* ===========================
    印刷: プリントだけを原寸で。広告・画面の部品は出さない

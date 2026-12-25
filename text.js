@@ -18,15 +18,50 @@
       count: function (n) { return n + ' 問'; },
       sizeNames: { L: '大', M: '中', S: '小' },
       answerNames: { q: '問題だけ', qa: '問題と答え', a: '答えだけ' },
-      moreArith: function (tate, pages, count) { return ': ' + (tate ? 'たて（筆算）' : 'よこ') + '・' + count + ' 問・' + pages + ' 枚'; },
-      moreClock: function (guide) { return ': 分の数字' + (guide ? 'あり' : 'なし'); },
-      moreSize: function (size) { return ': ますの大きさ ' + ui.ja.sizeNames[size]; },
-      moreKana: function (size) { return ': ますの大きさ ' + ui.ja.sizeNames[size]; },
-      moreHand: function (hand) { return ': ' + (hand === 'left' ? '左利き' : '右利き'); },
-      commonState: function (c, hasAns, paperName) {
-        return (c.showName ? 'なまえの欄あり' : 'なまえの欄なし') + '・' + (hasAns ? ui.ja.answerNames[c.answers] : '答えのページなし') + '・' + paperName;
+      /** 面の字: 出来上がる紙の枚数と、その中身。r は Sheets.render の返り。問題番号は開くたびに替わるので入れない */
+      face: function (st, wb, r) {
+        if (!r.total) return { made: 'まだ印刷する紙がありません。', by: '' };
+        var o = st[st.type], n = wb.pages.reduce(function (s, p) { return s + (p.items || p.rows || []).length; }, 0);
+        var opName = { add: 'たし算', sub: 'ひき算', mul: 'かけ算', mix: 'たし算・ひき算' };
+        var by = {
+          arith: function () { return opName[o.op] + ' ' + n + '問'; },
+          kuku: function () { return '九九 ' + (o.dans.length > 3 ? o.dans.length + 'つの段' : o.dans.join('・') + 'の段') + ' ' + n + '問'; },
+          hyaku: function () { return (o.size === 5 ? '25ます計算 ' : '百ます計算 ') + opName[o.op]; },
+          clock: function () { return '時計 ' + { hour: '何時', half: '何時・何時半', five: '5分きざみ', min: '1分きざみ' }[o.level] + ' ' + n + '問'; },
+          kana: function () { return (o.script === 'kata' ? 'カタカナ ' : 'ひらがな ') + ui.ja.kanaChars(o, wb); },
+          kanji: function () { return o.grade + '年生の漢字 ' + n + '字'; },
+          maze: function () { return '迷路 ' + { easy: 'かんたん', normal: 'ふつう', hard: 'むずかしい' }[o.level]; },
+          romaji: function () { return o.source === 'table' ? 'ローマ字の表 ' + (o.sys === 'kun' ? '訓令式' : 'ヘボン式') : 'ローマ字 ' + o.grade + '年生の言葉 ' + n + '語'; },
+        }[st.type]();
+        return { made: ui.ja.paperNames[st.common.paper] + ' ' + r.total + '枚', by: by + (wb.hasAnswers ? '／' + ui.ja.answerNames[st.common.answers] : '') };
       },
-      paperNames: { a4: 'A4 縦', letter: 'レター 縦' },
+      kanaChars: function (o, wb) {
+        if (o.source === 'words') return wb.custom.words.length + '語';
+        var L = o.rows.map(function (k) { return ui.ja.kanaLabels[k]; });
+        return L.length > 3 ? L[0] + ' ほか' + (L.length - 1) + '行' : L.join('・');
+      },
+      /** 折りたたみの summary に出す今の設定（キーは details の id。出ている種類の分と共通の分だけ） */
+      states: function (st, wb) {
+        var o = st[st.type], pages = o.pages + '枚', size = ui.ja.sizeNames[o.size];
+        var added = function (unit) { var n = wb.custom ? wb.custom.items.length : 0; return n ? n + unit + (o.customMode === 'only' ? 'だけ' : '') : 'なし'; };
+        var s = {
+          arith: function () { return {
+            'opt-arith-level': { d1: '1けたと1けた', teen: '10いくつと1けた', d2d1: '2けたと1けた', d2d2: '2けたと2けた', d3d2: '3けたと2けた', d3d3: '3けたと3けた' }[o.level] + '・' + { none: 'なし', with: 'あり', any: 'まぜる' }[o.carry],
+            'opt-arith-form': (o.style === 'tate' ? '筆算' : 'よこ') + '・' + o.count + '問・' + pages, 'opt-arith-custom': added('問') }; },
+          kuku: function () { return { 'opt-kuku-form': { seq: '1から順に', rev: '9から逆に', random: 'ばらばら・' + o.count + '問・' + pages }[o.order], 'opt-kuku-custom': added('問') }; },
+          hyaku: function () { return { 'opt-hyaku-form': (o.size === 5 ? '25ます' : '百ます') + '・' + pages, 'opt-hyaku-hand': o.hand === 'left' ? '左利き' : '右利き' }; },
+          clock: function () { return { 'opt-clock-form': (o.mode === 'draw' ? '針をかく' : '時計を読む') + '・' + o.count + '問・' + pages, 'opt-clock-guide': o.guide ? 'あり' : 'なし', 'opt-clock-custom': added('つ') }; },
+          kana: function () { return { 'opt-kana-chars': ui.ja.kanaChars(o, wb), 'opt-kana-size': size }; },
+          kanji: function () { return { 'opt-kanji-chars': { order: o.start + '番目から', random: 'ばらばら', custom: (wb.custom ? wb.custom.chars.length : 0) + '字' }[o.source], 'opt-kanji-size': size + (o.source === 'custom' ? '' : '・' + pages) }; },
+          maze: function () { return { 'opt-maze-pages': pages }; },
+          romaji: function () { return { 'opt-romaji-word': (o.source === 'words' ? o.grade + '年生・' : '') + (o.sys === 'kun' ? '訓令式' : 'ヘボン式'), 'opt-romaji-form': (o.mode === 'write' ? (o.source === 'table' ? 'こい字' : '自分で書く') : 'なぞる') + (o.source === 'words' ? '・' + pages : '') }; },
+        }[st.type]();
+        s['opt-common'] = (st.common.name ? st.common.name + '・' : '') + (wb.hasAnswers ? ui.ja.answerNames[st.common.answers] : '答えなし') + '・' + ui.ja.paperNames[st.common.paper];
+        return s;
+      },
+      seeAll: function (n) { return n > 1 ? n + '枚すべて見る' : '大きく見る'; },
+      fullFit: '全体を見る', fullActual: '原寸にする',
+      paperNames: { a4: 'A4', letter: 'レター' },
       answersNote: '答えは問題のあとに別のページでまとめて出ます。丸つけ用に「答えだけ」をあとから印刷することもできます（問題番号が同じなら同じ答え）。',
       answersNone: 'このプリントには答えのページはありません。',
       reportLine: function (line, text, reason) { return line + ' 行目「' + text + '」: ' + reason + '（使いません）'; },
@@ -40,12 +75,8 @@
       listSep: '、',
       kanjiOutside: function (s) { return '小学校で習う漢字（学年別漢字配当表）にない字は外しました：' + s; },
       kanjiRange: function (st, end, a, b, all) { return st + '〜' + end + ' 番目（' + a + '〜' + b + '）を練習します。全部で ' + all + ' 字。'; },
-      seedInfo: function (seed) { return '問題番号 ' + seed + '・'; },
-      sheetsQA: function (q, a) { return '問題 ' + q + ' 枚＋答え ' + a + ' 枚'; },
-      sheetsA: function (a) { return '答え ' + a + ' 枚'; },
-      sheetsN: function (n) { return n + ' 枚'; },
-      paperInfo: function (paperName) { return '（' + paperName + '）'; },
-      noPages: '印刷するページがありません。',
+      sheetsAll: function (n) { return '全 ' + n + '枚'; },
+      sheetsQA: function (q, a) { return q && a ? '問題 ' + q + '枚・答え ' + a + '枚' : ''; },
       markNA: { type: '丸つけカメラ用の印は、たし算・ひき算と九九のプリントだけに入ります。', tate: '丸つけカメラ用の印は「よこ」の式だけに入ります（筆算には入りません）。', custom: '入れたい問題があるときは、丸つけカメラ用の印は入りません（カメラの側で同じ問題を作り直せないため）。' },
       markOn: '丸つけカメラ用の印が入っています。印刷して答えを書いたら、丸つけカメラで撮ってください。',
       sharedBanner: '<p><strong>共有されたプリントです</strong>（問題番号 <span id="shared-seed"></span>）。このまま印刷すると、送った人と同じ問題になります。</p>' +
@@ -77,14 +108,33 @@
       count: function (n) { return n + ' problems'; },
       sizeNames: { L: 'large', M: 'medium', S: 'small' },
       answerNames: { q: 'questions only', qa: 'questions and answers', a: 'answers only' },
-      moreArith: function (tate, pages, count) { return ': ' + (tate ? 'vertical' : 'horizontal') + ', ' + ui.en.count(count) + ', ' + ui.en.pages(pages); },
-      moreClock: function (guide) { return ': minute numbers ' + (guide ? 'on' : 'off'); },
-      moreSize: function (size) { return ': ' + ui.en.sizeNames[size] + ' squares'; },
-      moreKana: function (size, romaji) { return ': ' + ui.en.sizeNames[size] + ' squares, romaji ' + (romaji ? 'on' : 'off'); },
-      moreHand: function (hand) { return ': ' + (hand === 'left' ? 'left-handed' : 'right-handed'); },
-      commonState: function (c, hasAns, paperName) {
-        return (c.showName ? 'name line' : 'no name line') + ', ' + (hasAns ? ui.en.answerNames[c.answers] : 'no answer pages') + ', ' + paperName;
+      face: function (st, wb, r) {
+        if (!r.total) return { made: 'Nothing to print yet.', by: '' };
+        var o = st[st.type], n = wb.pages.reduce(function (s, p) { return s + (p.rows || []).length; }, 0);
+        var by = {
+          kana: function () { return (o.script === 'kata' ? 'Katakana: ' : 'Hiragana: ') + ui.en.kanaChars(o, wb); },
+          kanji: function () { return 'Grade ' + o.grade + ' kanji: ' + n + (n === 1 ? ' character' : ' characters'); },
+          genko: function () { return { v: '400 squares, vertical', h: '400 squares, horizontal', grid: 'Practice grid, ' + o.size + ' mm' }[o.layout]; },
+        }[st.type];
+        return { made: ui.en.pages(r.total) + ', ' + ui.en.paperNames[st.common.paper], by: by ? by() : ui.en.typeNames[st.type] };
       },
+      kanaChars: function (o, wb) {
+        if (o.source === 'words') return wb.custom.words.length + (wb.custom.words.length === 1 ? ' word' : ' words');
+        return o.rows.length > 5 ? ui.en.kanaLabels[o.rows[0]] + ' and ' + (o.rows.length - 1) + ' more rows' : o.rows.map(function (k) { return ui.en.kanaLabels[k]; }).join(', ');
+      },
+      states: function (st, wb) {
+        var o = st[st.type], pages = ui.en.pages(o.pages), size = ui.en.sizeNames[o.size];
+        var f = {
+          kana: function () { return { 'opt-kana-chars': ui.en.kanaChars(o, wb), 'opt-kana-size': size + (o.romaji ? ', romaji' : '') }; },
+          kanji: function () { return { 'opt-kanji-chars': { order: 'from no. ' + o.start, random: 'random', custom: (wb.custom ? wb.custom.chars.length : 0) + ' chosen' }[o.source], 'opt-kanji-size': size + (o.source === 'custom' ? '' : ', ' + pages) }; },
+          genko: function () { return { 'opt-genko-grid': o.size + ' mm', 'opt-genko-pages': pages }; },
+        }[st.type];
+        var s = f ? f() : {};
+        s['opt-common'] = (st.common.name ? st.common.name + ', ' : '') + ui.en.paperNames[st.common.paper];
+        return s;
+      },
+      seeAll: function (n) { return n > 1 ? 'See all ' + n + ' pages' : 'See it larger'; },
+      fullFit: 'Fit to width', fullActual: 'Actual size',
       paperNames: { a4: 'A4', letter: 'US Letter' },
       answersNote: 'Answer pages follow the questions.',
       answersNone: 'These sheets have no answer pages.',
@@ -99,12 +149,8 @@
       listSep: ', ',
       kanjiOutside: function (s) { return 'Removed (not in the grade 1–6 lists): ' + s; },
       kanjiRange: function (st, end, a, b, all) { return 'Kanji ' + st + '–' + end + ' (' + a + '–' + b + ') of ' + all + '.'; },
-      seedInfo: function (seed) { return 'Sheet number ' + seed + ', '; },
-      sheetsQA: function (q, a) { return q + ' question + ' + a + ' answer pages'; },
-      sheetsA: function (a) { return ui.en.pages(a) + ' of answers'; },
-      sheetsN: function (n) { return ui.en.pages(n); },
-      paperInfo: function (paperName) { return ' (' + paperName + ', portrait)'; },
-      noPages: 'Nothing to print yet.',
+      sheetsAll: function (n) { return ui.en.pages(n); },
+      sheetsQA: function (q, a) { return q && a ? q + ' question + ' + a + ' answer pages' : ''; },
       markNA: { type: 'Grading-camera marks are added only to addition, subtraction and times-table sheets.', tate: 'Grading-camera marks are added only to horizontal problems (not column arithmetic).', custom: 'Grading-camera marks are not added when you enter your own problems.' },
       markOn: 'Grading-camera marks are on. Print, answer, then photograph the sheet with the grading camera.',
       sharedBanner: '<p><strong>Someone shared these sheets with you.</strong> Print them as they are, or change anything to make your own.</p>' +

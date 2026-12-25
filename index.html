@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,72 +46,153 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./mark.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <!-- 面の 1 行と見本は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
-<body class="tool-page maker-top">
+<body class="tool-page">
 
-  <header class="app-header">
-    <h1>学習プリントメーカー</h1>
-    <p class="subtitle">ひらがな・カタカナ・漢字・ローマ字・計算・百ます・時計・迷路。毎回ちがう問題で、答えのページつき。A4 で印刷・PDF 保存。</p>
-    <p class="lang-switch"><a href="./en/" hreflang="en" lang="en">English (for learners of Japanese)</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.2・D59）: 種類や設定を選んだあと、印刷ボタンが画面の外にあるときだけ上端に出す。読み込み時は無い -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <span class="fixbar-type" id="fixbar-type"></span>
-    <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと印刷する（SCREEN.md 1.1「v3 の頁」）。印刷するものが無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b>印刷する</b></button>
   </div>
 
-  <main class="app-main">
+  <main class="v3-make">
 
-    <!-- data-keep: A2 の定型（登録不要・無料・保存は端末の中だけ） -->
-    <p class="badge" data-keep>登録不要・印刷は無料・設定はこの端末のブラウザにだけ保存します</p>
+    <h1>学習プリントメーカー</h1>
 
-    <!-- 共有リンクで開いたときだけ出す。文言は text.js（main.js が入れる） -->
-    <div id="shared-banner" class="notice" role="status" hidden></div>
-    <p id="load-msg" class="notice" role="status" hidden></p>
+    <!-- 面: 出来上がる紙の 1 行・中身・主のボタン 1 つ。問題番号は開くたびに替わるので入れない -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="印刷する紙">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
+      </div>
+      <button type="button" class="btn-primary" id="print">印刷する</button>
+    </section>
 
-    <!-- 1. 種類 -->
-    <section class="card" id="sec-type" aria-labelledby="h-type">
-      <h2 id="h-type">プリントの種類</h2>
-      <div class="types">
-        <label class="tile"><input type="radio" name="type" value="arith" data-k="type" checked><span class="t-ico" aria-hidden="true">＋−</span><span class="t-name">たし算・ひき算</span><span class="t-sub">くり上がり・筆算</span></label>
-        <label class="tile"><input type="radio" name="type" value="kuku" data-k="type"><span class="t-ico" aria-hidden="true">×</span><span class="t-name">九九</span><span class="t-sub">段をえらぶ</span></label>
-        <label class="tile"><input type="radio" name="type" value="hyaku" data-k="type"><span class="t-ico" aria-hidden="true">▦</span><span class="t-name">百ます計算</span><span class="t-sub">タイムをはかる</span></label>
-        <label class="tile"><input type="radio" name="type" value="clock" data-k="type"><span class="t-ico" aria-hidden="true">◷</span><span class="t-name">時計の読み方</span><span class="t-sub">何時・何分</span></label>
-        <label class="tile"><input type="radio" name="type" value="kana" data-k="type"><span class="t-ico" aria-hidden="true">あ</span><span class="t-name">ひらがな・カタカナ</span><span class="t-sub">なぞり書き</span></label>
-        <label class="tile"><input type="radio" name="type" value="kanji" data-k="type"><span class="t-ico" aria-hidden="true">字</span><span class="t-name">漢字練習</span><span class="t-sub">1〜6年生</span></label>
-        <label class="tile"><input type="radio" name="type" value="maze" data-k="type"><span class="t-ico" aria-hidden="true">◫</span><span class="t-name">迷路</span><span class="t-sub">3 段階</span></label>
-        <label class="tile"><input type="radio" name="type" value="romaji" data-k="type"><span class="t-ico" aria-hidden="true">Aa</span><span class="t-name">ローマ字</span><span class="t-sub">表・学年の言葉</span></label>
+    <!-- 主な入力: 種類と、種類ごとに 1 つ -->
+    <div class="v3-set">
+      <!-- 共有リンクで開いたときだけ出す。文言は text.js（main.js が入れる） -->
+      <div id="shared-banner" class="notice" role="status" hidden></div>
+      <p id="load-msg" class="notice" role="status" hidden></p>
+      <fieldset class="pick">
+        <legend>プリントの種類</legend>
+        <div class="types">
+          <label class="tile"><input type="radio" name="type" value="arith" data-k="type" checked><span class="t-name">たし算・<wbr>ひき算</span><span class="t-sub">くり上がり・筆算</span></label>
+          <label class="tile"><input type="radio" name="type" value="kuku" data-k="type"><span class="t-name">九九</span><span class="t-sub">段をえらぶ</span></label>
+          <label class="tile"><input type="radio" name="type" value="hyaku" data-k="type"><span class="t-name">百ます<wbr>計算</span><span class="t-sub">タイムをはかる</span></label>
+          <label class="tile"><input type="radio" name="type" value="clock" data-k="type"><span class="t-name">時計の<wbr>読み方</span><span class="t-sub">何時・何分</span></label>
+          <label class="tile"><input type="radio" name="type" value="kana" data-k="type"><span class="t-name">ひらがな・<wbr>カタカナ</span><span class="t-sub">なぞり書き</span></label>
+          <label class="tile"><input type="radio" name="type" value="kanji" data-k="type"><span class="t-name">漢字練習</span><span class="t-sub">1〜6年生</span></label>
+          <label class="tile"><input type="radio" name="type" value="maze" data-k="type"><span class="t-name">迷路</span><span class="t-sub">3 段階</span></label>
+          <label class="tile"><input type="radio" name="type" value="romaji" data-k="type"><span class="t-name">ローマ字</span><span class="t-sub">表・学年の言葉</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="arith">
+        <legend>計算</legend>
+        <div class="seg">
+          <label><input type="radio" name="arith-op" value="add" data-k="arith.op" checked> たし算</label>
+          <label><input type="radio" name="arith-op" value="sub" data-k="arith.op"> ひき算</label>
+          <label><input type="radio" name="arith-op" value="mix" data-k="arith.op"> まぜる</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="kuku" hidden>
+        <legend>段</legend>
+        <div class="chips">
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="1"> 1</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="2" checked> 2</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="3"> 3</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="4"> 4</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="5"> 5</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="6"> 6</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="7"> 7</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="8"> 8</label>
+          <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="9"> 9</label>
+        </div>
+        <div class="btn-row"><button type="button" class="btn" id="kuku-all">全部の段をえらぶ</button></div>
+      </fieldset>
+      <fieldset class="pick" data-panel="hyaku" hidden>
+        <legend>計算</legend>
+        <div class="seg">
+          <label><input type="radio" name="hyaku-op" value="add" data-k="hyaku.op" checked> たし算</label>
+          <label><input type="radio" name="hyaku-op" value="sub" data-k="hyaku.op"> ひき算</label>
+          <label><input type="radio" name="hyaku-op" value="mul" data-k="hyaku.op"> かけ算</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="clock" hidden>
+        <legend>むずかしさ</legend>
+        <div class="seg">
+          <label><input type="radio" name="clock-level" value="hour" data-k="clock.level"> 何時</label>
+          <label><input type="radio" name="clock-level" value="half" data-k="clock.level" checked> 何時・何時半</label>
+          <label><input type="radio" name="clock-level" value="five" data-k="clock.level"> 5 分きざみ</label>
+          <label><input type="radio" name="clock-level" value="min" data-k="clock.level"> 1 分きざみ</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="kana" hidden>
+        <legend>文字</legend>
+        <div class="seg">
+          <label><input type="radio" name="kana-script" value="hira" data-k="kana.script" checked> ひらがな</label>
+          <label><input type="radio" name="kana-script" value="kata" data-k="kana.script"> カタカナ</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="kanji" hidden>
+        <legend>学年</legend>
+        <div class="field">
+          <label for="kanji-grade" class="visually-hidden">学年</label>
+          <select class="wide" id="kanji-grade" data-k="kanji.grade" data-t="num">
+            <option value="1">1 年生（80 字）</option><option value="2">2 年生（160 字）</option><option value="3">3 年生（200 字）</option>
+            <option value="4">4 年生（202 字）</option><option value="5">5 年生（193 字）</option><option value="6">6 年生（191 字）</option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="maze" hidden>
+        <legend>むずかしさ</legend>
+        <div class="seg">
+          <label><input type="radio" name="maze-level" value="easy" data-k="maze.level"> かんたん（7×9）</label>
+          <label><input type="radio" name="maze-level" value="normal" data-k="maze.level" checked> ふつう（13×16）</label>
+          <label><input type="radio" name="maze-level" value="hard" data-k="maze.level"> むずかしい（22×28）</label>
+        </div>
+      </fieldset>
+      <fieldset class="pick" data-panel="romaji" hidden>
+        <legend>内容</legend>
+        <div class="seg">
+          <label><input type="radio" name="romaji-source" value="words" data-k="romaji.source" checked> 学年の漢字の言葉</label>
+          <label><input type="radio" name="romaji-source" value="table" data-k="romaji.source"> ローマ字の表</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 見本。印刷ではこの #sheets がそのまま出る（画面では 1 枚目だけを縮めて見せる） -->
+    <section class="v3-sample" id="sec-preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">印刷の見本</h2>
+      <div class="sheets" id="sheets"></div>
+      <div class="sample-side">
+        <p class="sample-n" id="preview-info"></p>
+        <button type="button" class="btn" id="btn-full" aria-haspopup="dialog">すべて見る</button>
+        <button type="button" class="btn" id="reseed">べつの問題にする</button>
+        <p class="small" id="preview-parts"></p>
+        <p class="small" id="preview-seed">問題番号 <span id="preview-id"></span></p>
+        <div class="thumbs" id="thumbs" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 2. 印刷ボタンと見本（種類のすぐ下。Q-337） -->
-    <section class="card" id="sec-preview" aria-labelledby="h-preview">
-      <h2 id="h-preview" class="visually-hidden">印刷プレビュー</h2>
-      <div class="btn-row print-row" id="print-row">
-        <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="reseed" class="btn">べつの問題にする</button>
-      </div>
-      <p class="small" id="pv-info" aria-live="polite"></p>
-      <div id="pv-notes" class="warn-box" role="status" hidden></div>
-      <div id="sheets" class="sheets" aria-label="印刷されるページ"></div>
-      <p class="small"><a href="../print-help.html">スマホで印刷するには →</a></p>
-    </section>
-
-    <!-- 3. 内容（種類ごと。見本の後ろ） -->
-    <section class="card" id="sec-opts" aria-labelledby="h-opts">
-      <h2 id="h-opts" class="visually-hidden">内容</h2>
-
-      <!-- たし算・ひき算 -->
-      <div class="panel" data-panel="arith">
-        <fieldset class="field">
-          <legend>計算</legend>
-          <div class="seg">
-            <label><input type="radio" name="arith-op" value="add" data-k="arith.op" checked> たし算</label>
-            <label><input type="radio" name="arith-op" value="sub" data-k="arith.op"> ひき算</label>
-            <label><input type="radio" name="arith-op" value="mix" data-k="arith.op"> まぜる</label>
-          </div>
-        </fieldset>
+    <!-- 折りたたみの設定（種類ごと → 共通）。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+      <details class="v3-opt" id="opt-arith-level" data-panel="arith">
+        <summary>数・くり上がり <span class="opt-state"></span></summary>
         <div class="field">
           <label for="arith-level">数の大きさ</label>
           <select id="arith-level" data-k="arith.level">
@@ -130,57 +211,40 @@
             <label><input type="radio" name="arith-carry" value="with" data-k="arith.carry" id="arith-carry-with"> あり</label>
             <label><input type="radio" name="arith-carry" value="any" data-k="arith.carry" checked> まぜる</label>
           </div>
-          <details class="hint-more"><summary>「なし」「あり」とは</summary><p class="hint" id="arith-carry-note">「なし」はどの位でもくり上がり・くり下がりが起きない問題だけ、「あり」は必ずどこかで起きる問題だけです（5+5 のように答えが 10 になるものは「あり」）。</p></details>
+          <p class="hint">「なし」はどの位でもくり上がり・くり下がりが起きない問題だけ、「あり」は必ずどこかで起きる問題だけです（5+5 のように答えが 10 になるものは「あり」）。</p>
         </fieldset>
-        <details class="field custom more" data-more="arith">
-          <summary>くわしい設定<span class="more-state" id="more-arith"></span></summary>
-          <div class="field">
-            <label for="arith-count">1 枚の問題数</label>
-            <select id="arith-count" data-k="arith.count" data-t="num"><option value="10">10 問</option><option value="20" selected>20 問</option><option value="30">30 問</option></select>
-          </div>
-          <fieldset class="field">
-            <legend>書き方</legend>
-            <div class="seg">
-              <label><input type="radio" name="arith-style" value="yoko" data-k="arith.style" checked> よこ（7 ＋ 8 ＝）</label>
-              <label><input type="radio" name="arith-style" value="tate" data-k="arith.style"> たて（筆算）</label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="arith-pages">枚数</label>
-            <select id="arith-pages" data-k="arith.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
-          </div>
-        </details>
-        <details class="field custom">
-          <summary>入れたい問題を追加（任意）</summary>
-          <p class="hint">1 行に 1 問（例: 7+8、15-9）。宿題でまちがえた問題などを入れると、作った問題といっしょにまぜて出します。答えは自動で計算します。</p>
-          <label for="arith-custom" class="visually-hidden">入れたい問題</label>
-          <textarea id="arith-custom" data-k="arith.custom" rows="4" placeholder="7+8&#10;15-9"></textarea>
-          <div class="seg">
-            <label><input type="radio" name="arith-cmode" value="mix" data-k="arith.customMode" checked> 作った問題とまぜる</label>
-            <label><input type="radio" name="arith-cmode" value="only" data-k="arith.customMode"> 入れた問題だけ</label>
-          </div>
-          <div class="report" id="arith-report" aria-live="polite"></div>
-        </details>
-      </div>
-
-      <!-- 九九 -->
-      <div class="panel" data-panel="kuku" hidden>
+      </details>
+      <details class="v3-opt" id="opt-arith-form" data-panel="arith">
+        <summary>書き方・問題数 <span class="opt-state"></span></summary>
         <fieldset class="field">
-          <legend>段</legend>
-          <div class="chips">
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="1"> 1</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="2" checked> 2</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="3"> 3</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="4"> 4</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="5"> 5</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="6"> 6</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="7"> 7</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="8"> 8</label>
-            <label><input type="checkbox" data-k="kuku.dans" data-t="arr-num" value="9"> 9</label>
+          <legend>書き方</legend>
+          <div class="seg">
+            <label><input type="radio" name="arith-style" value="yoko" data-k="arith.style" checked> よこ（7 ＋ 8 ＝）</label>
+            <label><input type="radio" name="arith-style" value="tate" data-k="arith.style"> たて（筆算）</label>
           </div>
-          <div class="btn-row"><button type="button" class="btn btn-sm" id="kuku-all">全部の段をえらぶ</button></div>
         </fieldset>
-        <p class="small"><a href="./kuku/">遊ぶと、にがてな九九だけのプリントが出来る（九九ゲーム）→</a></p>
+        <div class="field">
+          <label for="arith-count">1 枚の問題数</label>
+          <select id="arith-count" data-k="arith.count" data-t="num"><option value="10">10 問</option><option value="20" selected>20 問</option><option value="30">30 問</option></select>
+        </div>
+        <div class="field">
+          <label for="arith-pages">枚数</label>
+          <select id="arith-pages" data-k="arith.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-arith-custom" data-panel="arith">
+        <summary>入れたい問題 <span class="opt-state"></span></summary>
+        <p class="hint">1 行に 1 問（例: 7+8、15-9）。宿題でまちがえた問題などを入れると、作った問題といっしょにまぜて出します。答えは自動で計算します。</p>
+        <label for="arith-custom" class="visually-hidden">入れたい問題</label>
+        <textarea id="arith-custom" data-k="arith.custom" rows="4" placeholder="7+8&#10;15-9"></textarea>
+        <div class="seg">
+          <label><input type="radio" name="arith-cmode" value="mix" data-k="arith.customMode" checked> 作った問題とまぜる</label>
+          <label><input type="radio" name="arith-cmode" value="only" data-k="arith.customMode"> 入れた問題だけ</label>
+        </div>
+        <div class="report" id="arith-report" aria-live="polite"></div>
+      </details>
+      <details class="v3-opt" id="opt-kuku-form" data-panel="kuku" hidden>
+        <summary>順番・問題数 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>順番</legend>
           <div class="seg">
@@ -189,40 +253,28 @@
             <label><input type="radio" name="kuku-order" value="random" data-k="kuku.order" checked> ばらばら</label>
           </div>
         </fieldset>
-        <div class="grid2">
-          <div class="field">
-            <label for="kuku-count">1 枚の問題数</label>
-            <select id="kuku-count" data-k="kuku.count" data-t="num"><option value="20" selected>20 問</option><option value="30">30 問</option></select>
-          </div>
-          <div class="field" id="kuku-pages-box">
-            <label for="kuku-pages">枚数</label>
-            <select id="kuku-pages" data-k="kuku.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
-          </div>
+        <div class="field">
+          <label for="kuku-count">1 枚の問題数</label>
+          <select id="kuku-count" data-k="kuku.count" data-t="num"><option value="20" selected>20 問</option><option value="30">30 問</option></select>
         </div>
-        <details class="field custom">
-          <summary>入れたい問題を追加（任意）</summary>
-          <p class="hint">1 行に 1 問（例: 6×7、8x9）。苦手な九九をまぜられます。</p>
-          <label for="kuku-custom" class="visually-hidden">入れたい問題</label>
-          <textarea id="kuku-custom" data-k="kuku.custom" rows="4" placeholder="6×7&#10;8×9"></textarea>
-          <div class="seg">
-            <label><input type="radio" name="kuku-cmode" value="mix" data-k="kuku.customMode" checked> 作った問題とまぜる</label>
-            <label><input type="radio" name="kuku-cmode" value="only" data-k="kuku.customMode"> 入れた問題だけ</label>
-          </div>
-          <div class="report" id="kuku-report" aria-live="polite"></div>
-        </details>
-      </div>
-
-      <!-- 百ます -->
-      <div class="panel" data-panel="hyaku" hidden>
-        <fieldset class="field">
-          <legend>計算</legend>
-          <div class="seg">
-            <label><input type="radio" name="hyaku-op" value="add" data-k="hyaku.op" checked> たし算</label>
-            <label><input type="radio" name="hyaku-op" value="sub" data-k="hyaku.op"> ひき算</label>
-            <label><input type="radio" name="hyaku-op" value="mul" data-k="hyaku.op"> かけ算</label>
-          </div>
-          <details class="hint-more"><summary>数の範囲</summary><p class="hint">たし算・かけ算は 0〜9 どうし。ひき算は上の 10〜19 から左の 0〜9 を引きます。</p></details>
-        </fieldset>
+        <div class="field" id="kuku-pages-box">
+          <label for="kuku-pages">枚数</label>
+          <select id="kuku-pages" data-k="kuku.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-kuku-custom" data-panel="kuku" hidden>
+        <summary>入れたい問題 <span class="opt-state"></span></summary>
+        <p class="hint">1 行に 1 問（例: 6×7、8x9）。苦手な九九をまぜられます。</p>
+        <label for="kuku-custom" class="visually-hidden">入れたい問題</label>
+        <textarea id="kuku-custom" data-k="kuku.custom" rows="4" placeholder="6×7&#10;8×9"></textarea>
+        <div class="seg">
+          <label><input type="radio" name="kuku-cmode" value="mix" data-k="kuku.customMode" checked> 作った問題とまぜる</label>
+          <label><input type="radio" name="kuku-cmode" value="only" data-k="kuku.customMode"> 入れた問題だけ</label>
+        </div>
+        <div class="report" id="kuku-report" aria-live="polite"></div>
+      </details>
+      <details class="v3-opt" id="opt-hyaku-form" data-panel="hyaku" hidden>
+        <summary>ますの数・枚数 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>ますの数</legend>
           <div class="seg">
@@ -230,33 +282,21 @@
             <label><input type="radio" name="hyaku-size" value="5" data-k="hyaku.size" data-t="num"> 25 ます（5×5 を 1 枚に 2 つ）</label>
           </div>
         </fieldset>
+        <p class="hint">たし算・かけ算は 0〜9 どうし。ひき算は上の 10〜19 から左の 0〜9 を引きます。</p>
         <div class="field">
           <label for="hyaku-pages">枚数</label>
           <select id="hyaku-pages" data-k="hyaku.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
         </div>
-        <details class="field custom more" data-more="hyaku">
-          <summary>くわしい設定<span class="more-state" id="more-hyaku"></span></summary>
-          <fieldset class="field">
-            <legend>利き手</legend>
-            <div class="seg">
-              <label><input type="radio" name="hyaku-hand" value="right" data-k="hyaku.hand" checked> 右利き</label>
-              <label><input type="radio" name="hyaku-hand" value="left" data-k="hyaku.hand"> 左利き（数を右側に）</label>
-            </div>
-          </fieldset>
-        </details>
-      </div>
-
-      <!-- 時計 -->
-      <div class="panel" data-panel="clock" hidden>
-        <fieldset class="field">
-          <legend>むずかしさ</legend>
-          <div class="seg">
-            <label><input type="radio" name="clock-level" value="hour" data-k="clock.level"> 何時</label>
-            <label><input type="radio" name="clock-level" value="half" data-k="clock.level" checked> 何時・何時半</label>
-            <label><input type="radio" name="clock-level" value="five" data-k="clock.level"> 5 分きざみ</label>
-            <label><input type="radio" name="clock-level" value="min" data-k="clock.level"> 1 分きざみ</label>
-          </div>
-        </fieldset>
+      </details>
+      <details class="v3-opt" id="opt-hyaku-hand" data-panel="hyaku" hidden>
+        <summary>利き手 <span class="opt-state"></span></summary>
+        <div class="seg" role="group" aria-label="利き手">
+          <label><input type="radio" name="hyaku-hand" value="right" data-k="hyaku.hand" checked> 右利き</label>
+          <label><input type="radio" name="hyaku-hand" value="left" data-k="hyaku.hand"> 左利き（数を右側に）</label>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-clock-form" data-panel="clock" hidden>
+        <summary>問題の形・問題数 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>問題の形</legend>
           <div class="seg">
@@ -264,42 +304,32 @@
             <label><input type="radio" name="clock-mode" value="draw" data-k="clock.mode"> 針をかく</label>
           </div>
         </fieldset>
-        <div class="grid2">
-          <div class="field">
-            <label for="clock-count">1 枚の問題数</label>
-            <select id="clock-count" data-k="clock.count" data-t="num"><option value="4">4 問</option><option value="6" selected>6 問</option><option value="9">9 問</option><option value="12">12 問</option></select>
-          </div>
-          <div class="field">
-            <label for="clock-pages">枚数</label>
-            <select id="clock-pages" data-k="clock.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
-          </div>
+        <div class="field">
+          <label for="clock-count">1 枚の問題数</label>
+          <select id="clock-count" data-k="clock.count" data-t="num"><option value="4">4 問</option><option value="6" selected>6 問</option><option value="9">9 問</option><option value="12">12 問</option></select>
         </div>
-        <details class="field custom more" data-more="clock">
-          <summary>くわしい設定<span class="more-state" id="more-clock"></span></summary>
-          <label class="inline field"><input type="checkbox" data-k="clock.guide" data-t="bool" checked> 時計の外側に分の数字（5・10・…）を入れる</label>
-        </details>
-        <details class="field custom">
-          <summary>入れたい時刻を追加（任意）</summary>
-          <p class="hint">1 行に 1 つ（例: 7:30、7時30分、8じはん）。起きる時刻や家を出る時刻など、毎日の時刻を入れると身近になります。</p>
-          <label for="clock-custom" class="visually-hidden">入れたい時刻</label>
-          <textarea id="clock-custom" data-k="clock.custom" rows="3" placeholder="7:00&#10;7:30"></textarea>
-          <div class="seg">
-            <label><input type="radio" name="clock-cmode" value="mix" data-k="clock.customMode" checked> 作った時刻とまぜる</label>
-            <label><input type="radio" name="clock-cmode" value="only" data-k="clock.customMode"> 入れた時刻だけ</label>
-          </div>
-          <div class="report" id="clock-report" aria-live="polite"></div>
-        </details>
-      </div>
-
-      <!-- ひらがな・カタカナ -->
-      <div class="panel" data-panel="kana" hidden>
-        <fieldset class="field">
-          <legend>文字</legend>
-          <div class="seg">
-            <label><input type="radio" name="kana-script" value="hira" data-k="kana.script" checked> ひらがな</label>
-            <label><input type="radio" name="kana-script" value="kata" data-k="kana.script"> カタカナ</label>
-          </div>
-        </fieldset>
+        <div class="field">
+          <label for="clock-pages">枚数</label>
+          <select id="clock-pages" data-k="clock.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
+        </div>
+      </details>
+      <details class="v3-opt" id="opt-clock-guide" data-panel="clock" hidden>
+        <summary>分の数字 <span class="opt-state"></span></summary>
+        <label class="inline field"><input type="checkbox" data-k="clock.guide" data-t="bool" checked> 時計の外側に分の数字（5・10・…）を入れる</label>
+      </details>
+      <details class="v3-opt" id="opt-clock-custom" data-panel="clock" hidden>
+        <summary>入れたい時刻 <span class="opt-state"></span></summary>
+        <p class="hint">1 行に 1 つ（例: 7:30、7時30分、8じはん）。起きる時刻や家を出る時刻など、毎日の時刻を入れると身近になります。</p>
+        <label for="clock-custom" class="visually-hidden">入れたい時刻</label>
+        <textarea id="clock-custom" data-k="clock.custom" rows="3" placeholder="7:00&#10;7:30"></textarea>
+        <div class="seg">
+          <label><input type="radio" name="clock-cmode" value="mix" data-k="clock.customMode" checked> 作った時刻とまぜる</label>
+          <label><input type="radio" name="clock-cmode" value="only" data-k="clock.customMode"> 入れた時刻だけ</label>
+        </div>
+        <div class="report" id="clock-report" aria-live="polite"></div>
+      </details>
+      <details class="v3-opt" id="opt-kana-chars" data-panel="kana" hidden>
+        <summary>練習する字 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>練習する字</legend>
           <div class="seg">
@@ -310,36 +340,24 @@
         <fieldset class="field" id="kana-rows-box">
           <legend>行</legend>
           <div class="chips" id="kana-rows"></div>
-          <details class="hint-more"><summary>1 行の中身</summary><p class="hint">1 字ごとに「お手本・なぞる・自分で書く」の 1 行になります。</p></details>
+          <p class="hint">1 字ごとに「お手本・なぞる・自分で書く」の 1 行になります。</p>
         </fieldset>
         <div class="field" id="kana-words-box" hidden>
           <label for="kana-words">なぞる言葉（空白か改行で区切る）</label>
           <textarea id="kana-words" data-k="kana.words" rows="3" placeholder="はなこ&#10;りんご　くるま"></textarea>
           <div class="report" id="kana-report" aria-live="polite"></div>
         </div>
-        <details class="field custom more" data-more="kana">
-          <summary>くわしい設定<span class="more-state" id="more-kana"></span></summary>
-          <fieldset class="field">
-            <legend>ますの大きさ</legend>
-            <div class="seg">
-              <label><input type="radio" name="kana-size" value="L" data-k="kana.size" checked> 大（2cm・年中〜年長）</label>
-              <label><input type="radio" name="kana-size" value="M" data-k="kana.size"> 中（1.5cm・1 年生）</label>
-              <label><input type="radio" name="kana-size" value="S" data-k="kana.size"> 小（1.2cm）</label>
-            </div>
-          </fieldset>
-        </details>
-        <p class="small"><a href="./angou/">ひらがなで暗号あそび（暗号メーカー）→</a></p>
-      </div>
-
-      <!-- 漢字 -->
-      <div class="panel" data-panel="kanji" hidden>
-        <div class="field">
-          <label for="kanji-grade">学年</label>
-          <select id="kanji-grade" data-k="kanji.grade" data-t="num">
-            <option value="1">1 年生（80 字）</option><option value="2">2 年生（160 字）</option><option value="3">3 年生（200 字）</option>
-            <option value="4">4 年生（202 字）</option><option value="5">5 年生（193 字）</option><option value="6">6 年生（191 字）</option>
-          </select>
+      </details>
+      <details class="v3-opt" id="opt-kana-size" data-panel="kana" hidden>
+        <summary>ますの大きさ <span class="opt-state"></span></summary>
+        <div class="seg" role="group" aria-label="ますの大きさ">
+          <label><input type="radio" name="kana-size" value="L" data-k="kana.size" checked> 大（2cm・年中〜年長）</label>
+          <label><input type="radio" name="kana-size" value="M" data-k="kana.size"> 中（1.5cm・1 年生）</label>
+          <label><input type="radio" name="kana-size" value="S" data-k="kana.size"> 小（1.2cm）</label>
         </div>
+      </details>
+      <details class="v3-opt" id="opt-kanji-chars" data-panel="kanji" hidden>
+        <summary>練習する漢字 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>練習する漢字</legend>
           <div class="seg">
@@ -350,7 +368,7 @@
         </fieldset>
         <div class="field" id="kanji-start-box">
           <label for="kanji-start">何番目の字から</label>
-          <details class="hint-more"><summary>並び順</summary><p class="hint">学年別漢字配当表の並び（音読みの五十音順）の何番目から始めるか。</p></details>
+          <p class="hint">学年別漢字配当表の並び（音読みの五十音順）の何番目から始めるか。</p>
           <input type="number" id="kanji-start" data-k="kanji.start" data-t="num" min="1" max="202" value="1" inputmode="numeric">
           <p class="small" id="kanji-range" aria-live="polite"></p>
         </div>
@@ -360,50 +378,31 @@
           <div class="report" id="kanji-report" aria-live="polite"></div>
           <div class="kanji-pick" id="kanji-pick" role="group" aria-label="この学年の漢字（タップで選ぶ）"></div>
         </div>
+      </details>
+      <details class="v3-opt" id="opt-kanji-size" data-panel="kanji" hidden>
+        <summary>ますの大きさ・枚数 <span class="opt-state"></span></summary>
+        <fieldset class="field">
+          <legend>ますの大きさ</legend>
+          <div class="seg">
+            <label><input type="radio" name="kanji-size" value="L" data-k="kanji.size" checked> 大</label>
+            <label><input type="radio" name="kanji-size" value="M" data-k="kanji.size"> 中</label>
+            <label><input type="radio" name="kanji-size" value="S" data-k="kanji.size"> 小</label>
+          </div>
+        </fieldset>
         <div class="field" id="kanji-pages-box">
           <label for="kanji-pages">枚数</label>
           <select id="kanji-pages" data-k="kanji.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
         </div>
-        <details class="field custom more" data-more="kanji">
-          <summary>くわしい設定<span class="more-state" id="more-kanji"></span></summary>
-          <fieldset class="field">
-            <legend>ますの大きさ</legend>
-            <div class="seg">
-              <label><input type="radio" name="kanji-size" value="L" data-k="kanji.size" checked> 大</label>
-              <label><input type="radio" name="kanji-size" value="M" data-k="kanji.size"> 中</label>
-              <label><input type="radio" name="kanji-size" value="S" data-k="kanji.size"> 小</label>
-            </div>
-          </fieldset>
-        </details>
-        <p class="small"><a href="./anki/">ことばや漢字の暗記カード（表と裏・赤シート）→</a></p>
-      </div>
-
-      <!-- 迷路 -->
-      <div class="panel" data-panel="maze" hidden>
-        <fieldset class="field">
-          <legend>むずかしさ</legend>
-          <div class="seg">
-            <label><input type="radio" name="maze-level" value="easy" data-k="maze.level"> かんたん（7×9）</label>
-            <label><input type="radio" name="maze-level" value="normal" data-k="maze.level" checked> ふつう（13×16）</label>
-            <label><input type="radio" name="maze-level" value="hard" data-k="maze.level"> むずかしい（22×28）</label>
-          </div>
-        </fieldset>
+      </details>
+      <details class="v3-opt" id="opt-maze-pages" data-panel="maze" hidden>
+        <summary>枚数 <span class="opt-state"></span></summary>
         <div class="field">
-          <label for="maze-pages">枚数</label>
+          <label class="visually-hidden" for="maze-pages">枚数</label>
           <select id="maze-pages" data-k="maze.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
         </div>
-        <p class="small"><a href="./booklet/">迷路・点つなぎ・ビンゴを 1 冊に（おでかけ冊子）→</a></p>
-      </div>
-
-      <!-- ローマ字 -->
-      <div class="panel" data-panel="romaji" hidden>
-        <fieldset class="field">
-          <legend>内容</legend>
-          <div class="seg">
-            <label><input type="radio" name="romaji-source" value="words" data-k="romaji.source" checked> 学年の漢字の言葉</label>
-            <label><input type="radio" name="romaji-source" value="table" data-k="romaji.source"> ローマ字の表</label>
-          </div>
-        </fieldset>
+      </details>
+      <details class="v3-opt" id="opt-romaji-word" data-panel="romaji" hidden>
+        <summary>学年・つづり <span class="opt-state"></span></summary>
         <div class="field" id="romaji-grade-box">
           <label for="romaji-grade">学年</label>
           <select id="romaji-grade" data-k="romaji.grade" data-t="num">
@@ -417,8 +416,11 @@
             <label><input type="radio" name="romaji-sys" value="hep" data-k="romaji.sys" checked> ヘボン式（shi・tsu）</label>
             <label><input type="radio" name="romaji-sys" value="kun" data-k="romaji.sys"> 訓令式（si・tu）</label>
           </div>
-          <details class="hint-more"><summary>どちらを選ぶ？</summary><p class="hint">2025 年 12 月の内閣告示「ローマ字のつづり方」がヘボン式を基本にし、小学校の学習指導要領の解説もこの告示を踏まえる形に改められました。訓令式は前の告示（昭和29年）の第1表のつづりです。</p></details>
+          <p class="hint">2025 年 12 月の内閣告示「ローマ字のつづり方」がヘボン式を基本にし、小学校の学習指導要領の解説もこの告示を踏まえる形に改められました。訓令式は前の告示（昭和29年）の第1表のつづりです。</p>
         </fieldset>
+      </details>
+      <details class="v3-opt" id="opt-romaji-form" data-panel="romaji" hidden>
+        <summary>書き方・枚数 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>書き方</legend>
           <div class="seg">
@@ -426,106 +428,118 @@
             <label><input type="radio" name="romaji-mode" value="write" data-k="romaji.mode"> <span id="romaji-write-lbl">自分で書く（答えつき）</span></label>
           </div>
         </fieldset>
-        <details class="field custom more" data-more="romaji" id="romaji-pages-box">
-          <summary>くわしい設定<span class="more-state" id="more-romaji"></span></summary>
-          <div class="field">
-            <label for="romaji-pages">枚数（1 枚 10 語）</label>
-            <select id="romaji-pages" data-k="romaji.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <!-- 4. 名前・答えのページ・用紙（くわしい設定。内容の後ろ） -->
-    <details class="card opt" id="sec-common">
-      <summary>名前・答えのページ・用紙: <span class="opt-state" id="common-state"></span></summary>
-      <div class="field">
-        <label for="c-name">名前（任意）</label>
-        <p class="hint">入れると、なまえの欄にうすい字で入ります。</p>
-        <input type="text" id="c-name" data-k="common.name" maxlength="20" placeholder="例：はなこ">
-      </div>
-      <div class="check-grid field">
-        <label class="inline"><input type="checkbox" data-k="common.nameTrace" data-t="bool" checked> 名前をうすい字にする（外すと、こい字）</label>
-        <label class="inline"><input type="checkbox" data-k="common.showName" data-t="bool" checked> なまえの欄</label>
-        <label class="inline"><input type="checkbox" data-k="common.showDate" data-t="bool" checked> 日付の欄</label>
-        <label class="inline"><input type="checkbox" data-k="common.showScore" data-t="bool" checked> 正解の数の欄（百ますはタイムも）</label>
-      </div>
-      <fieldset class="field" id="answers-box">
-        <legend>答えのページ</legend>
-        <div class="seg">
-          <label><input type="radio" name="c-answers" value="q" data-k="common.answers"> 問題だけ</label>
-          <label><input type="radio" name="c-answers" value="qa" data-k="common.answers" checked> 問題と答え</label>
-          <label><input type="radio" name="c-answers" value="a" data-k="common.answers"> 答えだけ</label>
+        <div class="field" id="romaji-pages-box">
+          <label for="romaji-pages">枚数（1 枚 10 語）</label>
+          <select id="romaji-pages" data-k="romaji.pages" data-t="num" class="pages-select"><option value="1">1 枚</option></select>
         </div>
-        <p class="hint" id="answers-note">答えは問題のあとに別のページでまとめて出ます。丸つけ用に「答えだけ」をあとから印刷することもできます（問題番号が同じなら同じ答え）。</p>
-      </fieldset>
-      <label class="inline field"><input type="checkbox" data-k="common.credit" data-t="bool" checked> ページの下に「yorozu-craft.com/gakushu-print/print/ で作成」と小さく入れる</label>
-      <div class="field">
-        <label class="inline"><input type="checkbox" data-k="common.mark" data-t="bool"> 丸つけカメラ用の印を入れる（たし算・ひき算〈よこ〉と九九）</label>
-        <p class="hint">四すみの四角と下の帯を入れ、答えを 1 ますに 1 字ずつ書く形にします。書いたプリントを <a href="./marutsuke/">丸つけカメラ</a> で撮ると、この端末の中だけで丸をつけます（写真は送りません）。</p>
+      </details>
+      <div id="pv-notes" class="warn-box" role="status" hidden></div>
+      <details class="v3-opt" id="opt-common">
+        <summary>名前・答えのページ・用紙 <span class="opt-state"></span></summary>
+        <div class="field">
+          <label for="c-name">名前（任意）</label>
+          <p class="hint">入れると、なまえの欄にうすい字で入ります。</p>
+          <input type="text" id="c-name" data-k="common.name" maxlength="20" placeholder="例：はなこ">
+        </div>
+        <div class="check-grid field">
+          <label class="inline"><input type="checkbox" data-k="common.nameTrace" data-t="bool" checked> 名前をうすい字にする（外すと、こい字）</label>
+          <label class="inline"><input type="checkbox" data-k="common.showName" data-t="bool" checked> なまえの欄</label>
+          <label class="inline"><input type="checkbox" data-k="common.showDate" data-t="bool" checked> 日付の欄</label>
+          <label class="inline"><input type="checkbox" data-k="common.showScore" data-t="bool" checked> 正解の数の欄（百ますはタイムも）</label>
+        </div>
+        <fieldset class="field" id="answers-box">
+          <legend>答えのページ</legend>
+          <div class="seg">
+            <label><input type="radio" name="c-answers" value="q" data-k="common.answers"> 問題だけ</label>
+            <label><input type="radio" name="c-answers" value="qa" data-k="common.answers" checked> 問題と答え</label>
+            <label><input type="radio" name="c-answers" value="a" data-k="common.answers"> 答えだけ</label>
+          </div>
+          <p class="hint" id="answers-note">答えは問題のあとに別のページでまとめて出ます。丸つけ用に「答えだけ」をあとから印刷することもできます（問題番号が同じなら同じ答え）。</p>
+        </fieldset>
+        <label class="inline field"><input type="checkbox" data-k="common.credit" data-t="bool" checked> ページの下に「yorozu-craft.com/gakushu-print/print/ で作成」と小さく入れる</label>
+        <div class="field">
+          <label class="inline"><input type="checkbox" data-k="common.mark" data-t="bool"> 丸つけカメラ用の印を入れる（たし算・ひき算〈よこ〉と九九）</label>
+          <p class="hint">四すみの四角と下の帯を入れ、答えを 1 ますに 1 字ずつ書く形にします。書いたプリントを <a href="./marutsuke/">丸つけカメラ</a> で撮ると、この端末の中だけで丸をつけます（写真は送りません）。</p>
+          <p class="hint" id="mark-note" role="status"></p>
+        </div>
+      </details>
       </div>
-    </details>
+    </div>
 
-    <!-- 5. 共有・よく使う設定・バックアップ -->
-    <details class="card opt" id="sec-save">
-      <summary>共有・よく使う設定・バックアップ</summary>
-      <div class="btn-row" id="shared-keep-row" hidden>
-        <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
+    <div class="v3-rest">
+      <div class="v3-opts">
+      <details class="v3-opt" id="sec-save">
+        <summary>共有・よく使う設定・バックアップ</summary>
+        <div class="btn-row" id="shared-keep-row" hidden>
+          <button type="button" id="shared-keep" class="btn">この設定を自分用に保存する</button>
+        </div>
+        <h3 class="sub-h">同じプリントを共有する</h3>
+        <p class="hint">リンクを開いた人は、同じ問題のプリントを印刷できます。</p>
+        <label class="inline field"><input type="checkbox" id="share-name"> 名前もリンクに入れる</label>
+        <div class="btn-row">
+          <button type="button" id="share" class="btn">共有リンクを作ってコピー</button>
+        </div>
+        <label for="share-url" class="visually-hidden">共有リンク</label>
+        <input type="text" id="share-url" class="share-url" readonly hidden>
+        <p id="share-msg" class="small" aria-live="polite"></p>
+
+        <h3 class="sub-h">よく使う設定</h3>
+        <p class="hint">子どもごと・学年ごとの設定に名前をつけて保存します。</p>
+        <div class="inline-row">
+          <label for="preset-name" class="visually-hidden">設定の名前</label>
+          <input type="text" id="preset-name" maxlength="30" placeholder="例：はなこ ひらがな">
+          <button type="button" id="preset-save" class="btn">いまの設定を保存</button>
+        </div>
+        <ul id="presets" class="preset-list"></ul>
+        <p id="preset-msg" class="small" aria-live="polite"></p>
+
+        <h3 class="sub-h">バックアップ</h3>
+        <div class="btn-row">
+          <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
+          <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
+          <button type="button" class="btn" data-reset-storage="gakushu-print_settings gakushu-print_presets">保存したデータをすべて削除（初期状態に戻す）</button>
+        </div>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        <p id="backup-msg" class="small" aria-live="polite"></p>
+        <p class="small">ファイルには、いまの設定とよく使う設定が入ります。設定はこの端末のブラウザにだけ保存され、外部には送信されません。</p>
+      </details>
+      <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
+      <details class="about-tool v3-opt" id="about-tool">
+        <summary>使い方・できること・注意</summary>
+        <h3>学習プリントでわかること</h3>
+              <p>家で印刷して使う小学生向けのプリントを、その場で作ります。たし算・ひき算、九九、百ます計算、時計の読み方、ひらがな・カタカナ、漢字練習、迷路、ローマ字の 8 種類です。印刷するか PDF に保存して使います。</p>
+              <h3>使い方の要点</h3>
+              <ul>
+                <li>「プリントの種類」を選びます。数の大きさ・問題の数・枚数は、その下の設定で選びます。名前を入れると、うすい字で入ってなぞれます。</li>
+                <li>見本を確かめて印刷します。「べつの問題にする」を押すたびに新しい問題になります。</li>
+                <li>練習したい字や問題は自分で入れられます。子どもごと・学年ごとの設定は「よく使う設定」に名前をつけて保存できます。</li>
+              </ul>
+              <h3>できること</h3>
+              <p>計算・九九・百ます・時計・迷路には答えのページが付き、「問題だけ」「答えだけ」も選べます。迷路はどれも必ずゴールまで行けて、正しい道はひとつだけです。漢字は選んだ学年までの字だけを使います。</p>
+              <h3>注意</h3>
+              <p>設定と作った問題はこの端末のブラウザにだけ保存され、外部には送信されません。同じ問題をもう一度印刷したいときは、共有リンクを使います。</p>
+      </details>
+      <!-- /about-tool -->
       </div>
-      <h3 class="sub-h">同じプリントを共有する</h3>
-      <p class="hint">リンクを開いた人は、同じ問題のプリントを印刷できます。</p>
-      <label class="inline field"><input type="checkbox" id="share-name"> 名前もリンクに入れる</label>
-      <div class="btn-row">
-        <button type="button" id="share" class="btn">共有リンクを作ってコピー</button>
+      <div class="v3-end">
+        <p data-panel="kuku" hidden><a href="./kuku/">遊ぶと、にがてな九九だけのプリントが出来る（九九ゲーム）</a></p>
+        <p data-panel="kana" hidden><a href="./angou/">ひらがなで暗号あそび（暗号メーカー）</a></p>
+        <p data-panel="kanji" hidden><a href="./anki/">ことばや漢字の暗記カード（表と裏・赤シート）</a></p>
+        <p data-panel="maze" hidden><a href="./booklet/">迷路・点つなぎ・ビンゴを 1 冊に（おでかけ冊子）</a></p>
+        <p class="link-row"><a href="./guide.html">使い方・印刷のコツ・学年の目安・よくある質問</a></p>
+        <p><a href="../print-help.html">スマホで印刷する</a></p>
       </div>
-      <label for="share-url" class="visually-hidden">共有リンク</label>
-      <input type="text" id="share-url" class="share-url" readonly hidden>
-      <p id="share-msg" class="small" aria-live="polite"></p>
-
-      <h3 class="sub-h">よく使う設定</h3>
-      <p class="hint">子どもごと・学年ごとの設定に名前をつけて保存します。</p>
-      <div class="inline-row">
-        <label for="preset-name" class="visually-hidden">設定の名前</label>
-        <input type="text" id="preset-name" maxlength="30" placeholder="例：はなこ ひらがな">
-        <button type="button" id="preset-save" class="btn">いまの設定を保存</button>
-      </div>
-      <ul id="presets" class="preset-list"></ul>
-      <p id="preset-msg" class="small" aria-live="polite"></p>
-
-      <h3 class="sub-h">バックアップ</h3>
-      <div class="btn-row">
-        <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
-        <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="gakushu-print_settings gakushu-print_presets">保存したデータをすべて削除（初期状態に戻す）</button>
-      </div>
-      <input type="file" id="backup-file" accept=".json,application/json" hidden>
-      <p id="backup-msg" class="small" aria-live="polite"></p>
-      <p class="small">ファイルには、いまの設定とよく使う設定が入ります。</p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>使い方・できること・注意</summary>
-      <h3>学習プリントでわかること</h3>
-      <p>家で印刷して使う小学生向けのプリントを、その場で作ります。たし算・ひき算、九九、百ます計算、時計の読み方、ひらがな・カタカナ、漢字練習、迷路、ローマ字の 8 種類です。印刷するか PDF に保存して使います。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>「プリントの種類」を選び、「内容」でむずかしさ・問題の数・枚数を選びます。名前を入れると、うすい字で入ってなぞれます。</li>
-        <li>「印刷プレビュー」を確かめて印刷します。「べつの問題にする」を押すたびに新しい問題になります。</li>
-        <li>練習したい字や問題は自分で入れられます。子どもごと・学年ごとの設定は「よく使う設定」に名前をつけて保存できます。</li>
-      </ul>
-      <h3>できること</h3>
-      <p>計算・九九・百ます・時計・迷路には答えのページが付き、「問題だけ」「答えだけ」も選べます。迷路はどれも必ずゴールまで行けて、正しい道はひとつだけです。漢字は選んだ学年までの字だけを使います。</p>
-      <h3>注意</h3>
-      <p>設定と作った問題はこの端末のブラウザにだけ保存され、外部には送信されません。同じ問題をもう一度印刷したいときは、共有リンクを使います。</p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="small center"><a href="./guide.html">使い方・印刷のコツ・学年の目安・よくある質問</a></p>
+    </div>
 
   </main>
 
-  <footer class="app-footer">
+  <!-- 紙を全部、画面の幅に合わせて見せる。紙を押すと原寸（中身は開いた時に #sheets から写す。印刷には出ない） -->
+  <dialog class="full" id="full" aria-labelledby="full-h">
+    <div class="full-bar"><p id="full-h"></p><button type="button" class="btn" id="full-zoom">原寸にする</button><button type="button" class="btn" id="full-close">閉じる</button></div>
+    <div class="sheets" id="full-sheets" tabindex="0" role="group" aria-label="印刷する紙"></div>
+  </dialog>
+
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/gakko/">学校</a></li><!-- yorozu-foot:end -->
@@ -547,6 +561,9 @@
   <script src="./mark.js"></script>
   <script src="./sheets.js"></script>
   <script src="./reset-storage.js"></script>
+  <script src="./screen.js"></script>
+  <script src="./screen-v3.js"></script>
+  <script src="./full.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
