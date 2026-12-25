@@ -183,6 +183,16 @@
     return out;
   }
 
+  /**
+   * 筆算のます 1 つの幅（mm）。1 問 cols ますを 4 問ならべて紙に入らない時だけ、余白の内に収まる幅を返す（入る時は 0 = style.css の幅のまま）
+   * 紙は A4（幅 210mm、左右の余白 12mm。レターはこれより広い）、問題の間は 6mm
+   */
+  var HISSAN_CELL = { 12: 11, 16: 10, 20: 9 };   // style.css の .hs-c12・.hs-c16・.hs-c20 と同じ
+  function hissanCell(count, cols) {
+    var gaps = 3 * 6, all = 4 * cols;
+    return HISSAN_CELL[count] * all + gaps < 210 - 12 ? 0 : (210 - 24 - gaps) / all;
+  }
+
   /** 九九の問題。order: seq（段ごとに 1 から 9）/ rev（9 から 1）/ random（ばらばら。全部を一巡してから次） */
   function genKuku(o, seed, total) {
     var dans = o.dans.slice().sort(function (x, y) { return x - y; });
@@ -973,7 +983,7 @@
     genMaze: genMaze, carveMaze: carveMaze, solveMaze: solveMaze, mazeStats: mazeStats,
     toKata: toKata, romajiOf: romajiOf, genkoPage: genkoPage, parseKanaWords: parseKanaWords, kanjiGradeMap: kanjiGradeMap, parseKanjiInput: parseKanjiInput,
     traceRows: traceRows, traceRowsPerPage: traceRowsPerPage, paginate: paginate, paginateGroups: paginateGroups,
-    defaults: defaults, normalizeState: normalizeState, normalizePresets: normalizePresets,
+    hissanCell: hissanCell, defaults: defaults, normalizeState: normalizeState, normalizePresets: normalizePresets,
     b64uEncode: b64uEncode, b64uDecode: b64uDecode, encodeShare: encodeShare, decodeShare: decodeShare, buildWorkbook: buildWorkbook, hasAnswersOf: hasAnswersOf, romajiPages: romajiPages, ROMAJI_PER_PAGE: ROMAJI_PER_PAGE,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
   };
