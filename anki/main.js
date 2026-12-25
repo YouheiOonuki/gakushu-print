@@ -74,9 +74,9 @@
     setRadio('pick', pick);
     var n = sel.cards.length;
     var r = A.render(sel.cards, state, C.CREDIT);
-    var shape = A.LAYOUTS[state.layout].label.split('（')[0], both = !state.red && state.sides === 'both';
+    var shape = A.LAYOUTS[state.layout].label.split('（')[0].replace(' 面', '面'), both = !state.red && state.sides === 'both';
     var side = state.red ? '赤シート用（片面）' : SIDES[state.sides];
-    page.show({ html: r.html, made: 'A4 ' + r.sheets + '枚。カード ' + n + '枚', by: shape.replace(' 面', '面') + '・' + side, example: parsed.example,
+    page.show({ html: r.html, made: 'A4 ' + r.sheets + '枚。カード ' + n + '枚', by: shape + '・' + side, example: parsed.example,
       empty: 'カードを入れてください。', info: T.sheetsAll(r.sheets), all: both ? '表と裏を見る' : T.seeAll(r.pages), hideBar: document.body.classList.contains('playing') });
     $('preview-parts').textContent = n && both ? r.pages + 'ページ。表と裏が交互' : '';
     $('flip').disabled = !n;

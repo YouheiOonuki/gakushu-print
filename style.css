@@ -143,7 +143,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html[data-skin="base"]) .seg label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 :where(html[data-skin="base"]) .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
 :where(html[data-skin="base"]) .chips label { padding: 0.25rem 0.65rem; }
-:where(html[data-skin="base"]) .more-state, :where(html[data-skin="base"]) .opt-state { color: var(--text); font-weight: normal; }
+:where(html[data-skin="base"]) .opt-state { color: var(--text); font-weight: normal; }
 :where(html[data-skin="base"]) details.card.opt { padding: 0 1.2rem; }
 :where(html[data-skin="base"]) details.card.opt > summary {
   cursor: pointer; display: block; min-height: 44px; padding: 0.6rem 0;
@@ -271,7 +271,7 @@ textarea { max-width: 100%; display: block; margin-bottom: var(--sp-2); line-hei
 .kanji-pick button { width: var(--tap); height: var(--tap); padding: 0; font-size: var(--fs-l); }
 .kanji-pick button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 /* 画面の骨組み（yorozu-plans の docs/SCREEN.md 1.2、並びは QUEUE Q-337）: 種類 → 印刷ボタンと見本 → 内容の設定 → くわしい設定（折りたたみ）。HTML の順のまま見せる（order で入れ替えない） */
-:where(html:not([data-skin="base"])) .more-state, :where(html:not([data-skin="base"])) .opt-state { color: var(--text); font-weight: 400; }
+:where(html:not([data-skin="base"])) .opt-state { color: var(--text); font-weight: 400; }
 .print-row { margin: 0 0 var(--sp-2); }
 /* 4 章: ボタンの上下に余白。見出しは視覚的に隠している */
 :where(html:not([data-skin="base"])) details.card.opt { padding: 0 var(--sp-4); }
